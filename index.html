@@ -1,0 +1,1114 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<!-- This site is hosted on Netlify. Anyone can build and deploy a site
+     like this one for free: https://netlify.new/?utm_campaign=loops&utm_source=ai-legible&utm_medium=owned&utm_content=comment&utm_id=ce1d2917-e161-4114-8a9f-447907d6c896
+     Netlify hosting facts for this site: static/SSR served via Netlify Edge. -->
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1f6f5c">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<title>مباريات الآن</title>
+<link rel="manifest" href="manifest.json">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f8; --card:#ffffff; --ink:#16202b; --muted:#6b7885;
+    --line:#e2e7ec; --accent:#1f6f5c; --accent-soft:#e6f2ee;
+    --live:#b3261e; --live-soft:#fdecea; --radius:16px;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; padding:0}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Cairo', system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif;
+    font-size:17px; line-height:1.5; padding-bottom:34px;
+    padding-top:env(safe-area-inset-top);
+  }
+  header{
+    position:sticky; top:0; z-index:20; background:rgba(244,246,248,.97);
+    backdrop-filter:saturate(180%) blur(8px); border-bottom:1px solid var(--line);
+    padding:12px 14px 8px;
+  }
+  .top{display:flex; align-items:center; justify-content:space-between; gap:8px}
+  h1{font-size:20px; font-weight:700; margin:0}
+  .btns{display:flex; gap:8px}
+  .iconbtn{
+    border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:12px;
+    min-width:44px; height:44px; padding:0 10px; font-size:15px; font-weight:700; font-family:inherit;
+    display:grid; place-items:center; cursor:pointer;
+  }
+  .iconbtn:active{background:#eef1f4}
+  .tabs{display:flex; gap:8px; margin-top:10px}
+  .tab{
+    flex:1; border:1px solid var(--line); background:#fff; color:var(--muted);
+    border-radius:12px; padding:10px 4px; font-family:inherit; font-size:16px; font-weight:600;
+    cursor:pointer; min-height:46px;
+  }
+  .tab.on{background:var(--accent); border-color:var(--accent); color:#fff}
+  .dateline{font-size:13px; color:var(--muted); margin-top:8px; text-align:center}
+  .chips{
+    display:flex; gap:8px; overflow-x:auto; padding:10px 0 2px; margin-top:6px;
+    scrollbar-width:none; -webkit-overflow-scrolling:touch;
+  }
+  .chips::-webkit-scrollbar{display:none}
+  .chip{
+    flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--muted);
+    border-radius:999px; padding:8px 14px; font-family:inherit; font-size:14px; font-weight:600;
+    white-space:nowrap; cursor:pointer;
+  }
+  .chip.on{background:var(--accent-soft); border-color:#bcd9d1; color:var(--accent)}
+  main{padding:8px 14px 0}
+  .statusbar{font-size:13px; color:var(--muted); text-align:center; padding:10px 0 2px}
+  .lgblock{margin-top:16px}
+  .lghead{display:flex; align-items:center; gap:8px; margin:0 2px 8px; font-size:15px; font-weight:700; color:var(--ink)}
+  .lghead .dot{width:8px; height:8px; border-radius:50%; background:var(--accent); flex:0 0 auto}
+  .lghead .n{color:var(--muted); font-weight:600; font-size:13px}
+  .match{
+    width:100%; display:block; text-align:inherit; font-family:inherit; cursor:pointer;
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:12px 14px; margin-bottom:10px; color:inherit;
+  }
+  .match:active{background:#fafbfc}
+  .row{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:6px; direction:rtl}
+  html[dir="ltr"] .row{direction:ltr}
+  .side{display:flex; flex-direction:column; align-items:center; gap:6px; min-width:0}
+  .side img{width:34px; height:34px; object-fit:contain}
+  .side .nm{font-size:15px; font-weight:600; text-align:center; line-height:1.25; word-break:break-word}
+  .lg{width:34px; height:34px; border-radius:50%; display:grid; place-items:center;
+      font-size:11px; font-weight:700; color:#fff; letter-spacing:.5px}
+  .mid{display:flex; flex-direction:column; align-items:center; min-width:82px}
+  .score{display:flex; direction:rtl; justify-content:center; align-items:baseline; gap:7px;
+    font-size:26px; font-weight:700; line-height:1.15; font-variant-numeric:tabular-nums}
+  html[dir="ltr"] .score{direction:ltr}
+  .score .dash{color:#9aa6b1; font-weight:600; font-size:22px}
+  .score.dim{color:#9aa6b1; font-size:22px}
+  .st{font-size:13px; color:var(--muted); margin-top:2px; text-align:center}
+  .st.live{color:var(--live); font-weight:700}
+  .badge-live{display:inline-block; background:var(--live-soft); color:var(--live);
+    border-radius:999px; padding:1px 8px; font-size:12px; font-weight:700; margin-top:4px}
+  .empty{background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:28px 18px; text-align:center; color:var(--muted); margin-top:16px}
+  .empty b{display:block; color:var(--ink); font-size:17px; margin-bottom:6px}
+  .err{background:var(--live-soft); border:1px solid #f3c9c5; color:#7a1a15;
+    border-radius:var(--radius); padding:14px; margin-top:14px; font-size:15px}
+  .err button{margin-top:10px; font-family:inherit; font-size:15px; font-weight:700;
+    background:var(--live); color:#fff; border:0; border-radius:10px; padding:9px 16px; cursor:pointer}
+  .skel{background:var(--card); border:1px solid var(--line); border-radius:var(--radius); height:96px; margin-bottom:10px;
+    background-image:linear-gradient(90deg,#eef1f4 0px,#f7f9fa 40px,#eef1f4 80px); background-size:600px 100%;
+    animation:sh 1.2s infinite linear}
+  @keyframes sh{0%{background-position:-300px 0}100%{background-position:300px 0}}
+  footer{text-align:center; color:#9aa6b1; font-size:12px; padding:22px 14px 0}
+
+  .sheet{position:fixed; inset:0; z-index:60; display:none}
+  .sheet.open{display:block}
+  .sheet .veil{position:absolute; inset:0; background:rgba(12,20,28,.45)}
+  .panel{
+    position:absolute; inset-inline:0; bottom:0; max-height:92vh; overflow-y:auto;
+    background:var(--bg); border-radius:22px 22px 0 0; padding:0 0 26px;
+    transform:translateY(100%); transition:transform .22s ease-out; -webkit-overflow-scrolling:touch;
+  }
+  .sheet.open .panel{transform:translateY(0)}
+  .grab{width:44px; height:5px; border-radius:99px; background:#cfd6dc; margin:10px auto 0}
+  .sheet-head{padding:8px 16px 16px; background:var(--card); border-bottom:1px solid var(--line)}
+  .sheet-head .lgname{text-align:center; font-size:13px; color:var(--muted); margin:2px 0 10px}
+  .sh-score{display:grid; grid-template-columns:1fr auto 1fr; align-items:center; gap:8px; direction:rtl}
+  html[dir="ltr"] .sh-score{direction:ltr}
+  .sh-score .side img{width:46px; height:46px}
+  .sh-score .side .lg{width:46px; height:46px; font-size:13px}
+  .sh-score .side .nm{font-size:15px}
+  .sh-score .big{display:flex; direction:rtl; justify-content:center; align-items:baseline; gap:8px;
+    font-size:32px; font-weight:700; font-variant-numeric:tabular-nums}
+  html[dir="ltr"] .sh-score .big{direction:ltr}
+  .sh-score .big .dash{color:#9aa6b1; font-size:26px}
+  .close{position:absolute; top:10px; inset-inline-start:12px; width:40px; height:40px; border-radius:50%;
+    border:1px solid var(--line); background:#fff; color:var(--muted); font-size:20px; cursor:pointer;
+    display:grid; place-items:center; z-index:2}
+  .sheet-body{padding:14px 16px 0}
+  .sec-t{font-size:14px; font-weight:700; color:var(--muted); margin:16px 2px 8px}
+  .ev{display:flex; align-items:flex-start; gap:10px; background:var(--card);
+    border:1px solid var(--line); border-radius:14px; padding:10px 12px; margin-bottom:8px}
+  .min{flex:0 0 auto; min-width:46px; text-align:center; font-weight:700; font-size:14px;
+    color:var(--accent); background:var(--accent-soft); border-radius:9px; padding:3px 6px;
+    font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate}
+  .ic{flex:0 0 auto; font-size:18px; line-height:1.4}
+  .cic{display:inline-block; width:13px; height:17px; border-radius:2.5px; flex:0 0 auto; margin-top:3px}
+  .cic.y{background:#e8bd00}
+  .cic.r{background:#d32f2f}
+  .cic.ry{background:linear-gradient(90deg,#e8bd00 0 50%,#d32f2f 50% 100%)}
+  .who{min-width:0}
+  .who b{display:block; font-size:15.5px; font-weight:700; line-height:1.35}
+  .who span{display:block; font-size:13px; color:var(--muted); margin-top:2px}
+  .note{color:var(--muted); font-size:14px; text-align:center; padding:16px 8px}
+  .next{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px 14px; margin-bottom:8px}
+  .next .tm{font-size:14px; font-weight:700; color:var(--accent); margin-bottom:4px}
+  .next .ln1{font-size:15.5px; font-weight:600; line-height:1.4}
+  .next .ln2{font-size:13px; color:var(--muted); margin-top:3px}
+  .next .none{font-size:14px; color:var(--muted)}
+  .ltr{direction:ltr; unicode-bidi:isolate; display:inline-block}
+  .spinner{width:26px; height:26px; border:3px solid #dbe1e6; border-top-color:var(--accent);
+    border-radius:50%; margin:26px auto; animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .sh-tabs{display:flex; gap:8px; padding:12px 16px 0; background:var(--bg)}
+  .sht{flex:1; border:1px solid var(--line); background:#fff; color:var(--muted); border-radius:12px;
+    padding:10px 6px; font-family:inherit; font-size:15px; font-weight:700; cursor:pointer}
+  .sht.on{background:var(--accent-soft); border-color:#bcd9d1; color:var(--accent)}
+  .pitch{border-radius:16px; padding:10px 6px; background:
+      repeating-linear-gradient(0deg,#2e7d5b 0 34px,#2a7353 34px 68px);
+    border:2px solid #24634a; margin-bottom:10px}
+  .phalf{display:flex; flex-direction:column; gap:10px; padding:8px 0}
+  .phalf.bottom{border-top:1px dashed rgba(255,255,255,.35); margin-top:6px}
+  .prow{display:flex; justify-content:space-around; gap:4px; flex-wrap:nowrap}
+  .pl{display:flex; flex-direction:column; align-items:center; gap:3px; min-width:0; flex:1}
+  .pn{width:28px; height:28px; border-radius:50%; background:#fff; color:#1b3b2c;
+    font-size:12px; font-weight:700; display:grid; place-items:center}
+  .pnm{font-size:11px; color:#fff; text-align:center; line-height:1.2; max-width:70px;
+    overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .pfoot{text-align:center; font-size:12.5px; color:var(--muted); margin-bottom:8px}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1 id="title">مباريات الآن</h1>
+    <div class="btns">
+      <button class="iconbtn" id="btnLang" aria-label="language">EN</button>
+      <button class="iconbtn" id="btnRefresh" aria-label="refresh">&#8635;</button>
+    </div>
+  </div>
+  <div class="tabs" id="tabs">
+    <button class="tab" data-off="-1" id="tabY"></button>
+    <button class="tab on" data-off="0" id="tabT"></button>
+    <button class="tab" data-off="1" id="tabTm"></button>
+  </div>
+  <div class="dateline" id="dateline"></div>
+  <div class="chips" id="chips"></div>
+</header>
+<main>
+  <div class="statusbar" id="statusbar"></div>
+  <div id="list"></div>
+</main>
+<footer id="foot"></footer>
+
+<div class="sheet" id="sheet" aria-hidden="true">
+  <div class="veil" data-close></div>
+  <div class="panel" id="panel" role="dialog" aria-modal="true">
+    <div class="grab"></div>
+    <button class="close" data-close aria-label="close">&#10005;</button>
+    <div id="sheetContent"></div>
+  </div>
+</div>
+<script>
+(function(){
+  "use strict";
+  var ESPN = "https://site.api.espn.com/apis/site/v2/sports/soccer/all";
+  var S365 = "https://webws.365scores.com/web";
+  var REFRESH_MS = 45000;
+  var EGY_COUNTRY = 131;
+
+  var T = {
+    ar: {
+      appTitle:"مباريات الآن", yesterday:"أمس", today:"النهاردة", tomorrow:"بكرة",
+      allLeagues:"كل البطولات", nMatches:"{n} ماتش", nLive:"{n} شغال دلوقتي",
+      loading:"بيحمّل الماتشات…",
+      errTitle:"مش قادر أجيب النتايج دلوقتي", errBody:"اتأكد من النت وجرب تاني.", retry:"جرب تاني",
+      noMatchesT:"مفيش ماتشات في اليوم ده", noMatchesB:"مفيش ماتشات مسجلة على التاريخ ده.",
+      noLeagueT:"مفيش ماتشات في البطولة دي", noLeagueB:"جرب «كل البطولات».",
+      goals:"الأهداف", cards:"الكروت", other:"أحداث تانية", subs:"التبديلات",
+      nextMatches:"الماتشات الجاية", nextOf:"ماتش {team} الجاي", vs:"ضد", home:"على أرضه", away:"بره",
+      notSet:"لسه مش محدد", notStarted:"الماتش لسه ما بدأش — مفيش أحداث لحد دلوقتي.",
+      noDetails:"المصدر مش بيدّي أحداث تفصيلية للماتش ده (النتيجة والوقت متاحين بس).",
+      detailErr:"مش قادر أجيب تفاصيل الماتش دلوقتي. جرب تاني بعد شوية.",
+      ended:"انتهت", endedPens:"انتهت بالركلات", endedAet:"انتهت (وقت إضافي)",
+      canceled:"ملغاة", postponed:"مؤجلة", suspended:"متوقفة",
+      h1:"الشوط الأول", h2:"الشوط التاني", et:"وقت إضافي", liveNow:"شغالة دلوقتي",
+      footer:"البيانات من ESPN و 365Scores · بتتحدّث لوحدها كل 45 ثانية",
+      g_goal:"هدف", g_header:"هدف بالرأس", g_pen:"هدف من ركلة جزاء", g_own:"هدف عكسي", g_fk:"هدف من ركلة حرة",
+      c_yellow:"إنذار", c_red:"طرد", c_second:"طرد (أصفر تاني)",
+      s_sub:"تبديل", p_missed:"ركلة جزاء ضايعة", p_saved:"ركلة جزاء تصدّى لها الحارس",
+      eventsTab:"الأحداث", lineup:"التشكيلة", formation:"خطة اللعب", assist:"بتمريرة",
+      lineupNA:"المصدر مش بيدّي أسماء اللاعبين الأساسيين — بيبعت خطة اللعب بس.",
+      lineupNA2:"المصدر مش بيدّي التشكيلة الأساسية للماتش ده.",
+      broadcast:"القناة الناقلة"
+    },
+    en: {
+      appTitle:"Matches Now", yesterday:"Yesterday", today:"Today", tomorrow:"Tomorrow",
+      allLeagues:"All competitions", nMatches:"{n} matches", nLive:"{n} live now",
+      loading:"Loading matches…",
+      errTitle:"Can't load scores right now", errBody:"Check your connection and try again.", retry:"Try again",
+      noMatchesT:"No matches on this day", noMatchesB:"No matches listed for this date.",
+      noLeagueT:"No matches in this competition", noLeagueB:"Try “All competitions”.",
+      goals:"Goals", cards:"Cards", other:"Other events", subs:"Substitutions",
+      nextMatches:"Next matches", nextOf:"{team} — next match", vs:"vs", home:"Home", away:"Away",
+      notSet:"Not scheduled yet", notStarted:"Not kicked off yet — no events so far.",
+      noDetails:"The source has no detailed events for this match (only the score and time).",
+      detailErr:"Couldn't load match details. Try again in a moment.",
+      ended:"Full time", endedPens:"Won on penalties", endedAet:"After extra time",
+      canceled:"Canceled", postponed:"Postponed", suspended:"Suspended",
+      h1:"1st half", h2:"2nd half", et:"Extra time", liveNow:"Live now",
+      footer:"Data from ESPN and 365Scores · refreshes every 45 seconds",
+      g_goal:"Goal", g_header:"Header", g_pen:"Penalty", g_own:"Own goal", g_fk:"Free kick",
+      c_yellow:"Yellow card", c_red:"Red card", c_second:"Second yellow",
+      s_sub:"Substitution", p_missed:"Penalty missed", p_saved:"Penalty saved",
+      eventsTab:"Events", lineup:"Line-up", formation:"Formation", assist:"assist",
+      lineupNA:"The source doesn't provide the starting line-up — only the formation.",
+      lineupNA2:"The source has no starting line-up for this match.",
+      broadcast:"Broadcaster"
+    }
+  };
+
+  var LEAGUE_AR = {
+    "English Premier League":"الدوري الإنجليزي الممتاز",
+    "English League Championship":"دوري الدرجة الأولى الإنجليزي",
+    "English League One":"دوري الدرجة الثانية الإنجليزي",
+    "English League Two":"دوري الدرجة الثالثة الإنجليزي",
+    "FA Cup":"كأس إنجلترا","EFL Cup":"كأس الرابطة الإنجليزية","Carabao Cup":"كأس الرابطة الإنجليزية",
+    "Spanish LALIGA":"الدوري الإسباني","Copa del Rey":"كأس ملك إسبانيا",
+    "Italian Serie A":"الدوري الإيطالي","Coppa Italia":"كأس إيطاليا",
+    "German Bundesliga":"الدوري الألماني","DFB Pokal":"كأس ألمانيا",
+    "French Ligue 1":"الدوري الفرنسي","Coupe de France":"كأس فرنسا",
+    "UEFA Champions League":"دوري أبطال أوروبا","UEFA Europa League":"الدوري الأوروبي",
+    "UEFA Europa Conference League":"دوري المؤتمر الأوروبي","UEFA Nations League":"دوري الأمم الأوروبية",
+    "European Championship":"كأس أمم أوروبا",
+    "Saudi Pro League":"الدوري السعودي","King Cup":"كأس الملك السعودي",
+    "A-League Men":"الدوري الأسترالي","A-League Women":"الدوري الأسترالي للسيدات",
+    "Portuguese Primeira Liga":"الدوري البرتغالي","Taca de Portugal, 5th Round":"كأس البرتغال",
+    "Turkish Super Lig":"الدوري التركي","Dutch Eredivisie":"الدوري الهولندي",
+    "Mexican Liga BBVA MX":"الدوري المكسيكي","Argentine Liga Profesional de Fútbol":"الدوري الأرجنتيني",
+    "Scottish Premiership":"الدوري الاسكتلندي","Scottish Championship":"دوري الدرجة الثانية الاسكتلندي",
+    "CAF Champions League":"دوري أبطال أفريقيا","CAF Confederation Cup":"كأس الكونفدرالية الأفريقية",
+    "Africa Cup of Nations":"كأس الأمم الأفريقية","FIFA World Cup":"كأس العالم",
+    "International Friendly":"مباريات دولية ودية","Club Friendly":"مباريات ودية",
+    "Brazilian Serie A":"الدوري البرازيلي","Copa Libertadores":"كوبا ليبرتادوريس",
+    "MLS":"الدوري الأمريكي","Liga MX":"الدوري المكسيكي",
+    "UAE Pro League":"الدوري الإماراتي","Qatar Stars League":"الدوري القطري",
+    "Moroccan Botola":"الدوري المغربي","Tunisian Ligue 1":"الدوري التونسي"
+  };
+
+  var LEAGUE_PREFIX_AR = [
+    ["FIFA World Cup Qualifying - UEFA","تصفيات كأس العالم - أوروبا"],
+    ["FIFA World Cup Qualifying - CONMEBOL","تصفيات كأس العالم - أمريكا الجنوبية"],
+    ["FIFA World Cup Qualifying - Concacaf","تصفيات كأس العالم - أمريكا الشمالية"],
+    ["FIFA World Cup Qualifying - AFC","تصفيات كأس العالم - آسيا"],
+    ["FIFA World Cup Qualifying - CAF","تصفيات كأس العالم - أفريقيا"],
+    ["FIFA World Cup Qualifying - OFC","تصفيات كأس العالم - أوقيانوسيا"],
+    ["FIFA World Cup Qualifying","تصفيات كأس العالم"],
+    ["FIFA Women's World Cup","كأس العالم للسيدات"],
+    ["FIFA Under-20 World Cup","كأس العالم للشباب (تحت 20)"],
+    ["FIFA Under-17 World Cup","كأس العالم للناشئين (تحت 17)"],
+    ["FIFA Club World Cup","كأس العالم للأندية"],
+    ["FIFA Confederations Cup","كأس القارات"],
+    ["FIFA World Cup","كأس العالم"],
+    ["Men's Olympic Soccer Tournament","كرة القدم في الأولمبياد"],
+    ["Women's Olympic Soccer Tournament","كرة القدم للسيدات في الأولمبياد"],
+    ["Olympic Soccer Tournament","كرة القدم في الأولمبياد"]
+  ];
+  var SUFFIX_AR = {
+    "Round of 16":"دور الـ 16","Round of 32":"دور الـ 32","Round of 64":"دور الـ 64",
+    "Quarterfinals":"ربع النهائي","Quarter-finals":"ربع النهائي",
+    "Semifinals":"نصف النهائي","Semi-finals":"نصف النهائي","Semi-final":"نصف النهائي",
+    "Final":"النهائي","Final Stage":"المرحلة النهائية",
+    "3rd Place":"المركز التالت","Third Place":"المركز التالت","3rd Place Final":"المركز التالت",
+    "Playoffs":"الملحق","Play-off":"الملحق","Qualifying":"التصفيات","Group Stage":"دور المجموعات"
+  };
+  function arLeagueName(raw){
+    if(!raw) return "";
+    var parts = String(raw).split(",");
+    var base = parts.shift().trim();
+    var baseAr = LEAGUE_AR[base];
+    if(!baseAr){
+      for(var i=0;i<LEAGUE_PREFIX_AR.length;i++){
+        if(base.indexOf(LEAGUE_PREFIX_AR[i][0]) === 0){ baseAr = LEAGUE_PREFIX_AR[i][1]; break; }
+      }
+    }
+    if(!baseAr) baseAr = base;
+    var sufs = parts.map(function(x){
+      x = x.trim();
+      if(SUFFIX_AR[x]) return SUFFIX_AR[x];
+      var g = /^Group\s+([A-Z])$/i.exec(x);
+      if(g) return "المجموعة " + g[1].toUpperCase();
+      return x;
+    });
+    return [baseAr].concat(sufs).join(" · ");
+  }
+  function leagueLabelFromRaw(raw){
+    if(state.lang === "ar") return arLeagueName(raw) || "بطولة تانية";
+    return raw || "Other";
+  }
+  var PRIORITY = [
+    "English Premier League","Spanish LALIGA","Italian Serie A","German Bundesliga","French Ligue 1",
+    "UEFA Champions League","UEFA Europa League","Saudi Pro League","CAF Champions League",
+    "Africa Cup of Nations","Turkish Super Lig","Dutch Eredivisie","Portuguese Primeira Liga",
+    "Scottish Premiership","A-League Men","A-League Women","Mexican Liga BBVA MX",
+    "Argentine Liga Profesional de Fútbol","Brazilian Serie A","English League Championship",
+    "MLS","International Friendly","Club Friendly"
+  ];
+
+  var TEAM_AR = {
+    "Liverpool":"ليفربول","Arsenal":"أرسنال","Manchester United":"مانشستر يونايتد","Manchester City":"مانشستر سيتي",
+    "Chelsea":"تشيلسي","Tottenham Hotspur":"توتنهام","Newcastle United":"نيوكاسل يونايتد","Aston Villa":"أستون فيلا",
+    "Everton":"إيفرتون","Fulham":"فولهام","Brighton & Hove Albion":"برايتون","West Ham United":"وست هام يونايتد",
+    "Crystal Palace":"كريستال بالاس","Brentford":"برينتفورد","AFC Bournemouth":"بورنموث",
+    "Wolverhampton Wanderers":"وولفرهامبتون","Nottingham Forest":"نوتنغهام فورست","Leeds United":"ليدز يونايتد",
+    "Burnley":"بيرنلي","Sunderland":"سندرلاند","Ipswich Town":"إبسويتش تاون","Coventry City":"كوفنتري سيتي",
+    "Hull City":"هال سيتي","Leicester City":"ليستر سيتي","Southampton":"ساوثهامبتون",
+    "Real Madrid":"ريال مدريد","Barcelona":"برشلونة","Atlético Madrid":"أتلتيكو مدريد","Sevilla":"إشبيلية",
+    "Valencia":"فالنسيا","Real Sociedad":"ريال سوسيداد","Villarreal":"فياريال","Athletic Club":"أتلتيك بيلباو",
+    "Real Betis":"ريال بيتيس","Espanyol":"إسبانيول","Getafe":"خيتافي","Osasuna":"أوساسونا","Celta Vigo":"سيلتا فيغو",
+    "Mallorca":"مايوركا","Rayo Vallecano":"رايو فاييكانو","Levante":"ليفانتي","Elche":"إلتشي","Girona":"خيرونا",
+    "Juventus":"يوفنتوس","Inter Milan":"إنتر ميلان","AC Milan":"ميلان","Napoli":"نابولي","AS Roma":"روما",
+    "Lazio":"لاتسيو","Atalanta":"أتالانتا","Fiorentina":"فيورنتينا","Bologna":"بولونيا","Torino":"تورينو",
+    "Udinese":"أودينيزي","Genoa":"جنوى","Cagliari":"كالياري","Como":"كومو","Monza":"مونزا","Lecce":"ليتشي",
+    "Bayern Munich":"بايرن ميونخ","Borussia Dortmund":"بوروسيا دورتموند","RB Leipzig":"لايبزيغ",
+    "Bayer Leverkusen":"باير ليفركوزن","Eintracht Frankfurt":"آينتراخت فرانكفورت","VfB Stuttgart":"شتوتغارت",
+    "VfL Wolfsburg":"فولفسبورغ","SC Freiburg":"فرايبورغ","Union Berlin":"يونيون برلين","Mainz":"ماينز",
+    "Werder Bremen":"فيردر بريمن","Hoffenheim":"هوفنهايم","Augsburg":"أوغسبورغ",
+    "Borussia Mönchengladbach":"بوروسيا مونشنغلادباخ","Hamburg SV":"هامبورغ","FC Cologne":"كولن",
+    "Paris Saint-Germain":"باريس سان جيرمان","Marseille":"مارسيليا","AS Monaco":"موناكو","Lyon":"ليون",
+    "Lille":"ليل","Nice":"نيس","Lens":"لانس","Stade Rennais":"رين","Nantes":"نانت","Strasbourg":"ستراسبورغ",
+    "Toulouse":"تولوز","Montpellier":"مونبلييه","Brest":"بريست","Reims":"رينس","AJ Auxerre":"أوكسير",
+    "Angers":"أنجيه","Le Havre":"لوهافر","Lorient":"لوريان",
+    "Al Hilal":"الهلال","Al Nassr":"النصر","Al Ittihad":"الاتحاد","Al Ahli":"الأهلي","Al Shabab":"الشباب",
+    "Al Ettifaq":"الاتفاق","Al Taawoun":"التعاون","Al Fayha":"الفيحاء","Al Khaleej":"الخليج",
+    "Al Qadsiah":"القادسية","Al Fateh":"الفتح","Al Riyadh":"الرياض","Al Faisaly":"الفيصلي","Al Hazem":"الحزم",
+    "Al Kholood":"الخلود","Al Diriyah":"الدرعية","Neom SC":"نيوم","Al Najma":"النجمة","Damac":"ضمك",
+    "Al Wehda":"الوحدة","Al Raed":"الرائد","Al Jabalain":"الجبلين","Al Sadd":"السد","Al Gharafa":"الغرافة",
+    "Al-Gharafa":"الغرافة","Al Ain":"العين","Al Wasl":"الوصل","Al Jazira Club":"الجزيرة","Al-Shamal":"الشمال",
+    "Celtic":"سيلتيك","Rangers":"رينجرز","Benfica":"بنفيكا","Porto":"بورتو","Sporting CP":"سبورتنغ لشبونة",
+    "Ajax":"أياكس","PSV Eindhoven":"بي إس في","Feyenoord":"فينورد","Galatasaray":"غلطة سراي",
+    "Fenerbahçe":"فنربخشة","Besiktas":"بشكتاش","Olympiacos":"أولمبياكوس","Panathinaikos":"باناثينايكوس",
+    "Shakhtar Donetsk":"شاختار دونيتسك","Dinamo Zagreb":"دينامو زغرب","Red Star Belgrade":"النجم الأحمر",
+    "Club Brugge":"كلوب بروج","Anderlecht":"أندرلخت","RB Salzburg":"سالزبورغ","FC Copenhagen":"كوبنهاغن",
+    "Slavia Prague":"سلافيا براغ","Young Boys":"يونغ بويز","FC Basel":"بازل","Ferencváros":"فيرينتسفاروش",
+    "Melbourne City FC":"ملبورن سيتي","Central Coast Mariners FC":"سنترال كوست مارينرز",
+    "Melbourne City":"ملبورن سيتي","Central Coast Mariners":"سنترال كوست مارينرز",
+    "Adelaide United FC":"أديلايد يونايتد","Adelaide United":"أديلايد يونايتد",
+    "Brisbane Roar FC":"بريزبين رور","Brisbane Roar":"بريزبين رور","Auckland FC":"أوكلاند","Auckland":"أوكلاند",
+    "Wellington Phoenix":"ويلينغتون فينيكس","Newcastle Jets":"نيوكاسل جيتس","Perth Glory FC":"بيرث غلوري",
+    "Perth Glory":"بيرث غلوري","Sydney FC":"سيدني إف سي","Melbourne Victory":"ملبورن فيكتوري",
+    "Western Sydney Wanderers FC":"وسترن سيدني","Western Sydney Wanderers":"وسترن سيدني",
+    "Macarthur FC":"ماك آرثر","Canberra United":"كانبيرا يونايتد"
+  };
+
+  var state = {
+    lang: (function(){ try{ return localStorage.getItem("ms_lang") || "ar"; }catch(e){ return "ar"; } })(),
+    off:0, filter:"*", events:[], espnCache:{}, g365:null, g365ts:0,
+    detailCache:{}, openId:null, sheetTab:"events", loading:false
+  };
+
+  function $(id){ return document.getElementById(id); }
+  function t(k){ return (T[state.lang] && T[state.lang][k]) || T.ar[k] || k; }
+  function tt(k, vars){ var s = t(k); Object.keys(vars||{}).forEach(function(x){ s = s.replace("{"+x+"}", vars[x]); }); return s; }
+  function pad(n){ return n<10 ? "0"+n : ""+n; }
+  function ymd(d){ return d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate()); }
+  function dmy(d){ return pad(d.getDate())+"/"+pad(d.getMonth()+1)+"/"+d.getFullYear(); }
+  function espnDate(d){ return ""+d.getFullYear()+pad(d.getMonth()+1)+pad(d.getDate()); }
+  function dayFor(off){ var d=new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate()+off); return d; }
+  function escapeHtml(s){
+    return String(s==null?"":s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  function loc(){ return state.lang === "ar" ? "ar-EG-u-nu-latn" : "en-GB"; }
+  function fmtDay(d, short){
+    var o = short ? {weekday:"short", day:"numeric", month:"short"} : {weekday:"long", day:"numeric", month:"long"};
+    return new Intl.DateTimeFormat(loc(), o).format(d);
+  }
+  function fmtTime(d){ return new Intl.DateTimeFormat(loc(), {hour:"numeric", minute:"2-digit"}).format(d); }
+  function teamLabel(name){
+    if(state.lang === "ar" && TEAM_AR[name]) return TEAM_AR[name];
+    return name;
+  }
+  function getJSON(url, ms){
+    ms = ms || 15000;
+    var ctrl = new AbortController();
+    var to = setTimeout(function(){ ctrl.abort(); }, ms);
+    return fetch(url, {signal:ctrl.signal, cache:"no-store"}).then(function(r){
+      clearTimeout(to);
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      return r.json();
+    }, function(e){ clearTimeout(to); throw e; });
+  }
+
+  /* ---------- ESPN ---------- */
+  function comp(ev){ return (ev.competitions && ev.competitions[0]) || {}; }
+  function sides(ev){
+    var cs = comp(ev).competitors || [], home = null, away = null;
+    for(var i=0;i<cs.length;i++){
+      if(cs[i].homeAway === "home") home = cs[i];
+      else if(cs[i].homeAway === "away") away = cs[i];
+    }
+    return {home: home || cs[0] || {}, away: away || cs[1] || {}};
+  }
+  function statusOf(ev){
+    var c = comp(ev), s = c.status || {}, ty = s.type || {};
+    return {state: ty.state || "pre", detail: ty.detail || "", clock: s.displayClock || "", period: s.period || 0};
+  }
+  function espnScoreboard(d){
+    var k = espnDate(d), hit = state.espnCache[k];
+    if(hit && (Date.now()-hit.ts) < 20000) return Promise.resolve(hit.events);
+    return getJSON(ESPN+"/scoreboard?dates="+k).then(function(d2){
+      var ev = d2.events || [];
+      state.espnCache[k] = {ts:Date.now(), events:ev};
+      return ev;
+    });
+  }
+  function wrapEspn(ev){
+    var st = statusOf(ev), s = sides(ev);
+    return {key:"espn:"+ev.id, src:"espn", id:ev.id, raw:ev, start:ev.date,
+      leagueKey:"espn:"+(comp(ev).altGameNote || ""), st:st,
+      hs:(s.home.score!=null?s.home.score:null), as:(s.away.score!=null?s.away.score:null)};
+  }
+  function espnStatus(ev){
+    var st = statusOf(ev);
+    if(st.state === "in"){
+      var p = st.period === 1 ? t("h1") : (st.period === 2 ? t("h2") : t("et"));
+      return {text: st.clock || t("liveNow"), sub:p, live:true};
+    }
+    if(st.state === "post"){
+      var d = (st.detail||"").toLowerCase();
+      if(d.indexOf("cancel") > -1) return {text:t("canceled"), sub:"", live:false};
+      if(d.indexOf("postpon") > -1) return {text:t("postponed"), sub:"", live:false};
+      if(d.indexOf("suspend") > -1) return {text:t("suspended"), sub:"", live:false};
+      if(d.indexOf("penalt") > -1) return {text:t("endedPens"), sub:"", live:false};
+      if(d.indexOf("aet") > -1 || d.indexOf("extra") > -1) return {text:t("endedAet"), sub:"", live:false};
+      return {text:t("ended"), sub:"", live:false};
+    }
+    var dt = ev.date ? new Date(ev.date) : null;
+    return {text: dt ? fmtTime(dt) : "—", sub:"", live:false};
+  }
+
+  /* ---------- 365Scores (Egypt) ---------- */
+  function load365(){
+    if(state.g365 && (Date.now()-state.g365ts) < 240000) return Promise.resolve(state.g365);
+    var base = S365+"/games/?appTypeId=5&countries="+EGY_COUNTRY+"&startDate="+dmy(dayFor(-2))+
+               "&endDate="+dmy(dayFor(29))+"&sports=1&langId=";
+    return Promise.all([
+      getJSON(base+"27").catch(function(){ return {games:[]}; }),
+      getJSON(base+"1").catch(function(){ return {games:[]}; })
+    ]).then(function(res){
+      var ar = (res[0].games || []), en = (res[1].games || []), byId = {};
+      ar.forEach(function(g){ byId[g.id] = {ar:g, en:g}; });
+      en.forEach(function(g){ if(byId[g.id]) byId[g.id].en = g; else byId[g.id] = {ar:g, en:g}; });
+      var list = Object.keys(byId).map(function(id){ return byId[id]; }).filter(function(pair){
+        var g = pair.en || pair.ar;
+        return g && (g.competitionId === 552 || g.competitionId === 553);
+      });
+      state.g365 = list; state.g365ts = Date.now();
+      return list;
+    }).catch(function(){ state.g365 = state.g365 || []; return state.g365; });
+  }
+  function wrap365(pair){
+    var g = pair.en || pair.ar;
+    var hs = (g.homeCompetitor||{}).score, as = (g.awayCompetitor||{}).score;
+    return {key:"365:"+g.id, src:"365", id:g.id, raw:pair, start:g.startTime,
+      leagueKey:"365:"+g.competitionId, group:g.statusGroup,
+      hs:(hs!=null && hs >= 0 ? hs : null), as:(as!=null && as >= 0 ? as : null)};
+  }
+  function g365LeagueName(g){
+    var n = (g && g.competitionDisplayName) || "";
+    return n.replace(/^(مصر|Egypt)\s*,\s*/, "");
+  }
+  function g365Status(e){
+    var g = e.raw[state.lang] || e.raw.en || e.raw.ar;
+    var label = g.statusText || "";
+    if(e.group === 3){
+      return {text: g.gameTimeDisplay || t("liveNow"), sub: label, live:true};
+    }
+    if(e.group === 4){
+      return {text: label || t("ended"), sub:"", live:false};
+    }
+    var dt = g.startTime ? new Date(g.startTime) : null;
+    var sub = (label && label !== "Scheduled" && label !== "لم تبدأ") ? label : "";
+    return {text: dt ? fmtTime(dt) : "—", sub: sub, live:false};
+  }
+
+  /* ---------- unified view ---------- */
+  function logoHtml(imgUrl, name, color, code){
+    if(imgUrl) return '<img src="'+imgUrl+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
+    var c = color && /^#/.test(color) ? color : "#7a8894";
+    return '<span class="lg" style="background:'+escapeHtml(c)+'">'+escapeHtml((code||name||"?").slice(0,3).toUpperCase())+'</span>';
+  }
+  function evView(e){
+    if(e.src === "espn"){
+      var ev = e.raw, s = sides(ev);
+      var nm = function(x){ var n = (x.team||{}).displayName || "—"; return teamLabel(n); };
+      return {
+        league: leagueLabelFromRaw(comp(ev).altGameNote || ""),
+        home:{name:nm(s.home), img:(s.home.team||{}).logo||"", color:(s.home.team||{}).color, code:(s.home.team||{}).abbreviation, id:(s.home.team||{}).id},
+        away:{name:nm(s.away), img:(s.away.team||{}).logo||"", color:(s.away.team||{}).color, code:(s.away.team||{}).abbreviation, id:(s.away.team||{}).id},
+        hs:e.hs, as:e.as, show:e.st.state !== "pre", status:espnStatus(ev)
+      };
+    }
+    var g = e.raw[state.lang] || e.raw.en || e.raw.ar;
+    var h = g.homeCompetitor || {}, a = g.awayCompetitor || {};
+    var en = (e.raw.en || g);
+    return {
+      league: g365LeagueName(g),
+      home:{name:h.name||"", img:"", color:h.color, code:h.symbolicName, id:h.id},
+      away:{name:a.name||"", img:"", color:a.color, code:a.symbolicName, id:a.id},
+      hs:e.hs, as:e.as, show:(e.group !== 2), status:g365Status(e),
+      homeEn:(en.homeCompetitor||{}).name, awayEn:(en.awayCompetitor||{}).name
+    };
+  }
+  function leagueLabelOf(e){
+    if(e.src === "espn") return leagueLabelFromRaw(e.leagueKey.slice(5));
+    return g365LeagueName(e.raw[state.lang] || e.raw.en);
+  }
+  function groupPrio(e){
+    if(e.src === "365"){
+      var id = Number(e.leagueKey.slice(4));
+      if(id === 552) return 1;
+      if(id === 553) return 2;
+      return 8;
+    }
+    var raw = e.leagueKey.slice(5);
+    if(raw.indexOf("FIFA") === 0) return 0;
+    if(raw.indexOf("Olympic Soccer") > -1) return 0;
+    var i = PRIORITY.indexOf(raw);
+    return i === -1 ? 900 : 20 + i;
+  }
+  function evState(e){
+    if(e.src === "espn") return e.st.state;
+    if(e.group === 3) return "in";
+    if(e.group === 2) return "pre";
+    var lbl = ((e.raw.en||{}).statusText || "").toLowerCase();
+    if(lbl.indexOf("postpon") > -1 || lbl.indexOf("cancel") > -1) return "post";
+    return "post";
+  }
+  function scoreParts(h, a){
+    return '<span>'+escapeHtml(h!=null?h:"0")+'</span><span class="dash">-</span><span>'+escapeHtml(a!=null?a:"0")+'</span>';
+  }
+  function matchCard(e){
+    var v = evView(e);
+    var scoreHtml = v.show ? '<div class="score">'+scoreParts(v.hs, v.as)+'</div>' : '<div class="score dim">—</div>';
+    var live = v.status.live ? '<div class="badge-live">'+escapeHtml(t("liveNow"))+'</div>' : "";
+    return '<button class="match" data-key="'+escapeHtml(e.key)+'">'
+      + '<div class="row">'
+      +   '<div class="side">'+logoHtml(v.home.img, v.home.name, v.home.color, v.home.code)+'<div class="nm">'+escapeHtml(v.home.name)+'</div></div>'
+      +   '<div class="mid">'+scoreHtml+'<div class="st'+(v.status.live?" live":"")+'">'+escapeHtml(v.status.text)
+      +     (v.status.sub?' · '+escapeHtml(v.status.sub):'')+'</div></div>'
+      +   '<div class="side">'+logoHtml(v.away.img, v.away.name, v.away.color, v.away.code)+'<div class="nm">'+escapeHtml(v.away.name)+'</div></div>'
+      + '</div>' + live + '</button>';
+  }
+  function buildGroups(events){
+    var map = {}, order = [];
+    events.forEach(function(e){
+      if(!map[e.leagueKey]){ map[e.leagueKey] = []; order.push(e.leagueKey); }
+      map[e.leagueKey].push(e);
+    });
+    var groups = order.map(function(k){
+      var list = map[k];
+      list.sort(function(a,b){
+        var ra = evState(a)==="in"?0:(evState(a)==="pre"?1:2), rb = evState(b)==="in"?0:(evState(b)==="pre"?1:2);
+        if(ra !== rb) return ra - rb;
+        var ta = new Date(a.start).getTime(), tb = new Date(b.start).getTime();
+        return ra === 2 ? tb - ta : ta - tb;
+      });
+      return {key:k, label:leagueLabelOf(list[0]), events:list, prio:groupPrio(list[0]),
+        live:list.some(function(e){ return evState(e) === "in"; })};
+    });
+    groups.sort(function(a,b){
+      if(a.prio !== b.prio) return a.prio - b.prio;
+      if(a.live !== b.live) return a.live ? -1 : 1;
+      return a.label.localeCompare(b.label, state.lang === "ar" ? "ar" : "en");
+    });
+    return groups;
+  }
+  function render(){
+    var all = state.events, list = $("list");
+    if(!all.length){
+      list.innerHTML = '<div class="empty"><b>'+escapeHtml(t("noMatchesT"))+'</b>'+escapeHtml(t("noMatchesB"))+'</div>';
+      $("chips").innerHTML = ""; $("statusbar").textContent = ""; return;
+    }
+    var groups = buildGroups(all);
+    var chips = ['<button class="chip'+(state.filter==="*"?" on":"")+'" data-f="*">'+escapeHtml(t("allLeagues"))+'</button>'];
+    groups.forEach(function(g){
+      chips.push('<button class="chip'+(state.filter===g.key?" on":"")+'" data-f="'+escapeHtml(g.key)+'">'+escapeHtml(g.label)+'</button>');
+    });
+    $("chips").innerHTML = chips.join("");
+    var shown = state.filter === "*" ? groups : groups.filter(function(g){ return g.key === state.filter; });
+    var html = "";
+    shown.forEach(function(g){
+      html += '<section class="lgblock"><h2 class="lghead"><span class="dot"></span>'+escapeHtml(g.label)
+            + ' <span class="n">('+g.events.length+')</span></h2>';
+      g.events.forEach(function(e){ html += matchCard(e); });
+      html += '</section>';
+    });
+    if(!shown.length) html = '<div class="empty"><b>'+escapeHtml(t("noLeagueT"))+'</b>'+escapeHtml(t("noLeagueB"))+'</div>';
+    list.innerHTML = html;
+    var liveCount = all.filter(function(e){ return evState(e) === "in"; }).length;
+    $("statusbar").textContent = tt("nMatches", {n:all.length}) + (liveCount ? " · " + tt("nLive", {n:liveCount}) : "");
+    $("dateline").textContent = fmtDay(dayFor(state.off));
+  }
+  function renderSkeleton(){
+    $("list").innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+    $("statusbar").textContent = t("loading");
+  }
+  function load(force){
+    if(force){ state.espnCache = {}; state.g365ts = 0; }
+    var day = dayFor(state.off), key = ymd(day);
+    var want = [dayFor(state.off-1), day, dayFor(state.off+1)];
+    if(!state.events.length) renderSkeleton();
+    var pEspn = Promise.all(want.map(espnScoreboard)).then(function(sets){
+      var out = [], seen = {};
+      sets.forEach(function(set){
+        (set||[]).forEach(function(ev){
+          if(seen[ev.id]) return;
+          seen[ev.id] = 1;
+          var iso = ev.date || comp(ev).date;
+          if(!iso || ymd(new Date(iso)) !== key) return;
+          out.push(wrapEspn(ev));
+        });
+      });
+      return {ok:true, items:out};
+    }).catch(function(){ return {ok:false, items:[]}; });
+    var pEg = load365().then(function(list){
+      var out = [];
+      list.forEach(function(pair){
+        var g = pair.en || pair.ar;
+        if(!g || !g.startTime) return;
+        if(ymd(new Date(g.startTime)) !== key) return;
+        out.push(wrap365(pair));
+      });
+      return {ok:!!list.length, items:out};
+    }).catch(function(){ return {ok:false, items:[]}; });
+    Promise.all([pEspn, pEg]).then(function(res){
+      if(!res[0].ok && !res[1].ok){
+        $("statusbar").textContent = "";
+        $("list").innerHTML = '<div class="err">'+escapeHtml(t("errTitle"))+' — '+escapeHtml(t("errBody"))
+          + '<br><button id="btnRetry">'+escapeHtml(t("retry"))+'</button></div>';
+        var b = $("btnRetry");
+        if(b) b.addEventListener("click", function(){ load(true); });
+        return;
+      }
+      var all = res[0].items.concat(res[1].items);
+      all.sort(function(a,b){ return new Date(a.start) - new Date(b.start); });
+      state.events = all;
+      render();
+    });
+  }
+
+  /* ---------- details ---------- */
+  var ICON = {
+    goal:'<span class="ic">\u26BD</span>', yellow:'<span class="cic y"></span>',
+    red:'<span class="cic r"></span>', second:'<span class="cic ry"></span>',
+    sub:'<span class="ic">\u21C4</span>', pen:'<span class="ic">\u26BD</span>'
+  };
+  var ESPN_TYPES = {
+    "goal":{kind:"goal", key:"g_goal", icon:ICON.goal},
+    "goal - header":{kind:"goal", key:"g_header", icon:ICON.goal},
+    "goal - free kick":{kind:"goal", key:"g_fk", icon:ICON.goal},
+    "goal - own goal":{kind:"goal", key:"g_own", icon:ICON.goal},
+    "own goal":{kind:"goal", key:"g_own", icon:ICON.goal},
+    "penalty - scored":{kind:"goal", key:"g_pen", icon:ICON.goal},
+    "yellow card":{kind:"card", key:"c_yellow", icon:ICON.yellow},
+    "red card":{kind:"card", key:"c_red", icon:ICON.red},
+    "second yellow card":{kind:"card", key:"c_second", icon:ICON.second},
+    "substitution":{kind:"sub", key:"s_sub", icon:ICON.sub},
+    "penalty - missed":{kind:"other", key:"p_missed", icon:ICON.pen},
+    "penalty - saved":{kind:"other", key:"p_saved", icon:ICON.pen}
+  };
+  function classifyEspn(txt){
+    var k = (txt||"").toLowerCase();
+    if(ESPN_TYPES[k]) return ESPN_TYPES[k];
+    if(k.indexOf("second yellow") > -1) return ESPN_TYPES["second yellow card"];
+    if(k.indexOf("yellow") > -1) return ESPN_TYPES["yellow card"];
+    if(k.indexOf("red") > -1) return ESPN_TYPES["red card"];
+    if(k.indexOf("own goal") > -1) return ESPN_TYPES["own goal"];
+    if(k.indexOf("penalty - scored") > -1) return ESPN_TYPES["penalty - scored"];
+    if(k.indexOf("goal") > -1) return ESPN_TYPES["goal"];
+    if(k.indexOf("substitution") > -1) return ESPN_TYPES["substitution"];
+    return null;
+  }
+  function extractEspn(summary){
+    var raw = summary.keyEvents;
+    if(!raw || !raw.length) raw = (summary.commentary||[]).map(function(c){ return c.play || {}; });
+    var rows = [];
+    raw.forEach(function(k){
+      var cls = classifyEspn((k.type && k.type.text) || "");
+      if(!cls) return;
+      var names = (k.participants||[]).map(function(p){
+        return (p.athlete && (p.athlete.displayName || p.athlete.shortName)) || "";
+      }).filter(Boolean);
+      var team = (k.team && k.team.displayName) || "";
+      rows.push({minute:(k.clock && k.clock.displayValue) || (k.time && k.time.displayValue) || "",
+        value:(k.clock && k.clock.value) || (k.time && k.time.value) || 0,
+        kind:cls.kind, key:cls.key, icon:cls.icon,
+        names:{ar:names, en:names}, team:{ar:teamLabel(team), en:team}});
+    });
+    rows.sort(function(a,b){ return a.value - b.value; });
+    return rows;
+  }
+  function classify365(et){
+    var id = et.id, nm = (et.name||""), st = (et.subTypeName||"").toLowerCase();
+    var isPen = st.indexOf("penalty") > -1 || st.indexOf("جزاء") > -1;
+    var isHead = st.indexOf("header") > -1 || st.indexOf("رأس") > -1;
+    var isOwn = st.indexOf("own") > -1 || st.indexOf("عكس") > -1;
+    var isSecond = st.indexOf("second") > -1 || st.indexOf("ثان") > -1;
+    if(id === 1 || nm.indexOf("هدف") > -1 || nm.toLowerCase().indexOf("goal") > -1){
+      if(isPen) return {kind:"goal", key:"g_pen", icon:ICON.goal};
+      if(isHead) return {kind:"goal", key:"g_header", icon:ICON.goal};
+      if(isOwn) return {kind:"goal", key:"g_own", icon:ICON.goal};
+      return {kind:"goal", key:"g_goal", icon:ICON.goal};
+    }
+    if(id === 2 || nm.indexOf("صفراء") > -1 || nm.toLowerCase().indexOf("yellow") > -1){
+      return isSecond ? {kind:"card", key:"c_second", icon:ICON.second} : {kind:"card", key:"c_yellow", icon:ICON.yellow};
+    }
+    if(id === 3 || nm.indexOf("حمراء") > -1 || nm.toLowerCase().indexOf("red") > -1)
+      return {kind:"card", key:"c_red", icon:ICON.red};
+    if(id === 6 || nm.toLowerCase().indexOf("penalty miss") > -1 || nm.indexOf("إضاعة") > -1)
+      return {kind:"other", key:"p_missed", icon:ICON.pen};
+    if(id === 1000 || nm.toLowerCase().indexOf("substitution") > -1 || nm.indexOf("تبديل") > -1)
+      return {kind:"sub", key:"s_sub", icon:ICON.sub};
+    return null;
+  }
+  function extract365(arG, enG){
+    var arEvents = arG.events || [], enEvents = enG.events || [];
+    var arMem = {}, enMem = {};
+    (arG.members||[]).forEach(function(m){ arMem[m.id] = m; });
+    (enG.members||[]).forEach(function(m){ enMem[m.id] = m; });
+    var arHome = (arG.homeCompetitor||{}).id, arAway = (arG.awayCompetitor||{}).id;
+    var arHomeN = (arG.homeCompetitor||{}).name, arAwayN = (arG.awayCompetitor||{}).name;
+    var enHomeN = (enG.homeCompetitor||{}).name, enAwayN = (enG.awayCompetitor||{}).name;
+    var rows = [];
+    enEvents.forEach(function(ev, i){
+      var cls = classify365(ev.eventType || {});
+      if(!cls) return;
+      var arEv = arEvents[i] || ev;
+      var pids = [ev.playerId].concat(ev.extraPlayers || []);
+      var namesAr = pids.map(function(p){ return (arMem[p]||{}).name || ""; }).filter(Boolean);
+      var namesEn = pids.map(function(p){ return (enMem[p]||{}).name || ""; }).filter(Boolean);
+      var isHome = ev.competitorId === arHome;
+      rows.push({minute:(arEv.gameTimeDisplay || ev.gameTimeDisplay || ""), value:ev.gameTime || 0,
+        kind:cls.kind, key:cls.key, icon:cls.icon,
+        names:{ar:namesAr, en:namesEn},
+        team:{ar:(isHome?arHomeN:arAwayN) || "", en:(isHome?enHomeN:enAwayN) || ""}});
+    });
+    rows.sort(function(a,b){ return a.value - b.value; });
+    return rows;
+  }
+  function broadcastOf(summary){
+    var out = [], c = ((summary.header||{}).competitions||[{}])[0];
+    var arr = [].concat(summary.broadcasts||[], c.broadcasts||[], c.geoBroadcasts||[]);
+    arr.forEach(function(b){
+      if(!b) return;
+      var ns = b.names || (b.media && b.media.shortName ? [b.media.shortName] : []);
+      (ns||[]).forEach(function(n){ if(n && out.indexOf(n) === -1) out.push(n); });
+    });
+    return out;
+  }
+
+  /* ---------- next matches ---------- */
+  function espnNext(teamId, skipId){
+    if(!teamId) return Promise.resolve(null);
+    return getJSON(ESPN+"/teams/"+encodeURIComponent(teamId)+"/schedule?fixture=true", 14000).then(function(d){
+      var list = ((d||{}).events || []).filter(function(x){ return String(x.id) !== String(skipId); });
+      var now = Date.now(), pick = null;
+      for(var i=0;i<list.length;i++){
+        if(new Date(list[i].date).getTime() > now - 3600000){ pick = list[i]; break; }
+      }
+      if(!pick) pick = list[0] || null;
+      if(!pick) return null;
+      var c = (pick.competitions || [{}])[0], opp = "", ha = "";
+      (c.competitors||[]).forEach(function(x){
+        if(String(x.id) === String(teamId)) ha = x.homeAway;
+        else opp = (x.team||{}).displayName || "";
+      });
+      var lg = (pick.league && pick.league.name) || ((pick.season||{}).displayName || "");
+      lg = String(lg).replace(/^\d{4}(-\d{2})?\s+/, "");
+      return {date:pick.date, home:ha === "home",
+        opp:{ar:teamLabel(opp), en:opp},
+        league:{ar:arLeagueName(lg) || lg, en:lg},
+        venue:((c.venue||{}).fullName)||""};
+    }).catch(function(){ return null; });
+  }
+  function next365(teamId, skipId){
+    if(!state.g365) return null;
+    var now = Date.now(), best = null;
+    state.g365.forEach(function(pair){
+      var g = pair.en;
+      if(!g || String(g.id) === String(skipId)) return;
+      var h = (g.homeCompetitor||{}).id, a = (g.awayCompetitor||{}).id;
+      if(h !== teamId && a !== teamId) return;
+      var ts = new Date(g.startTime).getTime();
+      if(ts < now - 3600000) return;
+      if(!best || ts < best.ts) best = {ts:ts, pair:pair};
+    });
+    if(!best) return null;
+    var ar = best.pair.ar || best.pair.en, en = best.pair.en;
+    var isHome = (en.homeCompetitor||{}).id === teamId;
+    var oppEn = isHome ? (en.awayCompetitor||{}).name : (en.homeCompetitor||{}).name;
+    var oppAr = isHome ? (ar.awayCompetitor||{}).name : (ar.homeCompetitor||{}).name;
+    return {date:en.startTime, home:isHome,
+      opp:{ar:oppAr || oppEn, en:oppEn || oppAr},
+      league:{ar:g365LeagueName(ar), en:g365LeagueName(en)}, venue:""};
+  }
+
+  function sheetHeader(e){
+    var v = evView(e);
+    return '<div class="sheet-head">'
+      + '<div class="lgname">'+escapeHtml(v.league)+'</div>'
+      + '<div class="sh-score">'
+      +   '<div class="side">'+logoHtml(v.home.img, v.home.name, v.home.color, v.home.code)+'<div class="nm">'+escapeHtml(v.home.name)+'</div></div>'
+      +   '<div style="text-align:center">'
+      +     (v.show ? '<div class="big">'+scoreParts(v.hs, v.as)+'</div>' : '<div class="big" style="color:#9aa6b1">—</div>')
+      +     '<div class="st'+(v.status.live?" live":"")+'">'+escapeHtml(v.status.text)
+      +       (v.status.sub?' · '+escapeHtml(v.status.sub):'')+'</div>'
+      +   '</div>'
+      +   '<div class="side">'+logoHtml(v.away.img, v.away.name, v.away.color, v.away.code)+'<div class="nm">'+escapeHtml(v.away.name)+'</div></div>'
+      + '</div></div>';
+  }
+  function eventsHtml(rows, part){
+    part = part || "main";
+    if(rows === null) return part === "main" ? '<div class="note">'+escapeHtml(t("detailErr"))+'</div>' : "";
+    if(!rows || !rows.length){
+      if(part !== "main") return "";
+      var e = currentEv(), st = e ? evState(e) : "post";
+      return '<div class="note">'+escapeHtml(st === "pre" ? t("notStarted") : t("noDetails"))+'</div>';
+    }
+    function block(title, arr){
+      if(!arr.length) return "";
+      var h = '<div class="sec-t">'+escapeHtml(title)+' ('+arr.length+')</div>';
+      arr.forEach(function(r){
+        var names = (r.names && (r.names[state.lang] || r.names.en)) || [];
+        var who = names.length ? (r.kind === "sub" ? names.join(" / ") : names[0]) : ((r.team && r.team[state.lang]) || "—");
+        var parts = [(r.team && r.team[state.lang]) || "", t(r.key)];
+        if(r.kind === "goal" && names.length > 1) parts.push(t("assist") + " " + names.slice(1).join(" / "));
+        var sub = parts.filter(Boolean).join(" · ");
+        h += '<div class="ev"><span class="min">'+escapeHtml(r.minute||"—")+'</span>'+r.icon
+           + '<div class="who"><b>'+escapeHtml(who)+'</b><span>'+escapeHtml(sub)+'</span></div></div>';
+      });
+      return h;
+    }
+    if(part === "subs") return block(t("subs"), rows.filter(function(r){ return r.kind === "sub"; }));
+    return block(t("goals"), rows.filter(function(r){ return r.kind === "goal"; }))
+         + block(t("cards"), rows.filter(function(r){ return r.kind === "card"; }))
+         + block(t("other"), rows.filter(function(r){ return r.kind === "other"; }));
+  }
+  function nextHtml(e, next){
+    var v = evView(e);
+    var items = [{name:v.home.name, data: next && next.home}, {name:v.away.name, data: next && next.away}];
+    var h = '<div class="sec-t">'+escapeHtml(t("nextMatches"))+'</div>';
+    items.forEach(function(it){
+      h += '<div class="next"><div class="tm">'+escapeHtml(t("nextOf").replace("{team}", it.name))+'</div>';
+      if(!it.data){ h += '<div class="none">'+escapeHtml(t("notSet"))+'</div></div>'; return; }
+      var d = new Date(it.data.date);
+      h += '<div class="ln1">'+escapeHtml(t("vs"))+' '+escapeHtml(it.data.opp[state.lang] || it.data.opp.en)+' · '
+         + escapeHtml(it.data.home ? t("home") : t("away"))+'</div>';
+      var ln2 = [fmtDay(d, true)+" · "+fmtTime(d), it.data.league[state.lang] || it.data.league.en, it.data.venue].filter(Boolean);
+      h += '<div class="ln2">'+escapeHtml(ln2.join(" · "))+'</div></div>';
+    });
+    return h;
+  }
+  function lineupHtml(e, d){
+    var rosters = d.rosters || [];
+    if(!rosters.length) return '<div class="note">'+escapeHtml(t("lineupNA2"))+'</div>';
+    var withPlayers = rosters.some(function(r){ return (r.athletes||[]).some(function(a){ return a.starter; }); });
+    if(!withPlayers){
+      var h = '<div class="note">'+escapeHtml(t("lineupNA"))+'</div>';
+      rosters.forEach(function(r){
+        var nm = teamLabel(((r.team||{}).displayName) || "");
+        h += '<div class="next"><div class="tm">'+escapeHtml(nm)+'</div>'
+           + '<div class="ln1">'+escapeHtml(t("formation"))+': <span class="ltr">'+escapeHtml(r.formation||"—")+'</span></div></div>';
+      });
+      return h;
+    }
+    var POS = {GK:["G","GK"], D:["CB","LB","RB","LCB","RCB","SW","WB","LWB","RWB","D","DF"],
+      M:["CM","CDM","CAM","LM","RM","DM","AM","M","MF"], F:["ST","CF","LW","RW","SS","F","FW","S"]};
+    function grp(a){
+      var x = (a||"").toUpperCase();
+      if(POS.GK.indexOf(x) > -1) return 0;
+      if(POS.D.indexOf(x) > -1) return 1;
+      if(POS.M.indexOf(x) > -1) return 2;
+      if(POS.F.indexOf(x) > -1) return 3;
+      return 2;
+    }
+    function half(team, isHome){
+      var lines = [[],[],[],[]];
+      (team.athletes||[]).filter(function(a){ return a.starter; }).forEach(function(a){
+        var an = a.athlete || {};
+        lines[grp((a.position||{}).abbreviation)].push({n:an.jersey != null ? an.jersey : "", name:an.displayName || ""});
+      });
+      var out = "", order = isHome ? [3,2,1,0] : [0,1,2,3];
+      order.forEach(function(i){
+        if(!lines[i].length) return;
+        out += '<div class="prow">';
+        lines[i].forEach(function(p){
+          out += '<div class="pl"><span class="pn">'+escapeHtml(p.n)+'</span><span class="pnm">'+escapeHtml(p.name)+'</span></div>';
+        });
+        out += '</div>';
+      });
+      return out;
+    }
+    var home = rosters.filter(function(r){ return r.homeAway === "home"; })[0] || rosters[0];
+    var away = rosters.filter(function(r){ return r.homeAway === "away"; })[0] || rosters[1];
+    var out = '<div class="pitch">';
+    if(away) out += '<div class="phalf">'+half(away, false)+'</div>';
+    if(home) out += '<div class="phalf bottom">'+half(home, true)+'</div>';
+    out += '</div>';
+    return out;
+  }
+  function currentEv(){
+    for(var i=0;i<state.events.length;i++){ if(state.events[i].key === state.openId) return state.events[i]; }
+    return null;
+  }
+  function renderSheet(){
+    var e = currentEv();
+    if(!e) return;
+    var d = state.detailCache[e.key] || {};
+    var h = sheetHeader(e);
+    h += '<div class="sh-tabs">'
+       + '<button class="sht'+(state.sheetTab==="events"?" on":"")+'" data-stab="events">'+escapeHtml(t("eventsTab"))+'</button>'
+       + '<button class="sht'+(state.sheetTab==="lineup"?" on":"")+'" data-stab="lineup">'+escapeHtml(t("lineup"))+'</button>'
+       + '</div><div class="sheet-body">';
+    if(d.rows === undefined || d.next === undefined){
+      h += '<div class="spinner"></div>';
+    } else if(state.sheetTab === "lineup"){
+      h += lineupHtml(e, d);
+      h += nextHtml(e, d.next);
+    } else {
+      h += eventsHtml(d.rows, "main");
+      h += nextHtml(e, d.next);
+      h += eventsHtml(d.rows, "subs");
+    }
+    if(d.broadcasts && d.broadcasts.length){
+      h += '<div class="sec-t">'+escapeHtml(t("broadcast"))+'</div>'
+         + '<div class="next"><div class="ln1">'+escapeHtml(d.broadcasts.join(" · "))+'</div></div>';
+    }
+    h += '</div>';
+    $("sheetContent").innerHTML = h;
+  }
+  function loadDetail(e){
+    var entry = {ts:Date.now()};
+    state.detailCache[e.key] = entry;
+    var pSum, pNext;
+    if(e.src === "espn"){
+      var s = sides(e.raw);
+      pSum = getJSON(ESPN+"/summary?event="+encodeURIComponent(e.id), 16000).then(function(d){
+        entry.rows = extractEspn(d||{});
+        entry.rosters = (d||{}).rosters || [];
+        entry.broadcasts = broadcastOf(d||{});
+      }).catch(function(){ entry.rows = null; entry.rosters = []; entry.broadcasts = []; });
+      pNext = Promise.all([espnNext((s.home.team||{}).id, e.id), espnNext((s.away.team||{}).id, e.id)])
+        .then(function(r){ entry.next = {home:r[0], away:r[1]}; })
+        .catch(function(){ entry.next = {home:null, away:null}; });
+    } else {
+      var base = S365+"/game/?appTypeId=5&gameId="+encodeURIComponent(e.id)+"&langId=";
+      pSum = Promise.all([getJSON(base+"27"), getJSON(base+"1")]).then(function(r){
+        var arG = (r[0]||{}).game || {}, enG = (r[1]||{}).game || {};
+        entry.rows = extract365(arG, enG);
+        entry.rosters = [];
+        entry.broadcasts = [];
+      }).catch(function(){ entry.rows = null; entry.rosters = []; entry.broadcasts = []; });
+      var g = e.raw.en || e.raw.ar;
+      pNext = Promise.resolve().then(function(){
+        entry.next = {
+          home: next365((g.homeCompetitor||{}).id, e.id),
+          away: next365((g.awayCompetitor||{}).id, e.id)
+        };
+      });
+    }
+    Promise.all([pSum, pNext]).then(function(){
+      if(state.openId === e.key) renderSheet();
+    });
+  }
+  function openMatch(key){
+    var e = null;
+    for(var i=0;i<state.events.length;i++){ if(state.events[i].key === key){ e = state.events[i]; break; } }
+    if(!e) return;
+    state.openId = key;
+    state.sheetTab = "events";
+    $("sheet").classList.add("open");
+    $("sheet").setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+    try{ history.replaceState(null, "", "#m="+encodeURIComponent(key)); }catch(err){}
+    var hit = state.detailCache[key];
+    if(hit && (Date.now()-hit.ts) < 20000 && hit.next){ renderSheet(); return; }
+    $("sheetContent").innerHTML = sheetHeader(e) + '<div class="spinner"></div>';
+    loadDetail(e);
+  }
+  function closeSheet(){
+    state.openId = null;
+    $("sheet").classList.remove("open");
+    $("sheet").setAttribute("aria-hidden","true");
+    document.body.style.overflow = "";
+    try{ history.replaceState(null, "", location.pathname + location.search); }catch(err){}
+  }
+
+  /* ---------- wiring ---------- */
+  function setLang(lang){
+    state.lang = lang;
+    try{ localStorage.setItem("ms_lang", lang); }catch(err){}
+    document.documentElement.lang = lang;
+    document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+    $("btnLang").textContent = lang === "ar" ? "EN" : "ع";
+    $("title").textContent = t("appTitle");
+    $("tabY").textContent = t("yesterday");
+    $("tabT").textContent = t("today");
+    $("tabTm").textContent = t("tomorrow");
+    $("foot").textContent = t("footer");
+    $("dateline").textContent = fmtDay(dayFor(state.off));
+    render();
+    if(state.openId) renderSheet();
+  }
+  $("tabs").addEventListener("click", function(ev){
+    var b = ev.target.closest(".tab");
+    if(!b) return;
+    state.off = parseInt(b.getAttribute("data-off"), 10) || 0;
+    state.filter = "*";
+    state.events = [];
+    Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(x){ x.classList.toggle("on", x === b); });
+    $("dateline").textContent = fmtDay(dayFor(state.off));
+    load(false);
+  });
+  $("chips").addEventListener("click", function(ev){
+    var b = ev.target.closest(".chip");
+    if(!b) return;
+    state.filter = b.getAttribute("data-f");
+    render();
+  });
+  $("list").addEventListener("click", function(ev){
+    var b = ev.target.closest(".match");
+    if(!b) return;
+    openMatch(b.getAttribute("data-key"));
+  });
+  $("btnRefresh").addEventListener("click", function(){ load(true); });
+  $("btnLang").addEventListener("click", function(){ setLang(state.lang === "ar" ? "en" : "ar"); });
+  $("sheetContent").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-stab]");
+    if(!b) return;
+    state.sheetTab = b.getAttribute("data-stab");
+    renderSheet();
+  });
+  $("sheet").addEventListener("click", function(ev){
+    if(ev.target.closest("[data-close]")) closeSheet();
+  });
+  document.addEventListener("keydown", function(ev){ if(ev.key === "Escape") closeSheet(); });
+  setInterval(function(){
+    if(document.hidden || state.openId) return;
+    var live = state.events.some(function(e){ return evState(e) === "in"; });
+    if(state.off === 0 || live) load(false);
+  }, REFRESH_MS);
+
+  setLang(state.lang);
+  load(false);
+  var m = /#m=([^&]+)/.exec(location.hash || "");
+  if(m){ setTimeout(function(){ openMatch(decodeURIComponent(m[1])); }, 1200); }
+
+  if("serviceWorker" in navigator && location.protocol.indexOf("http") === 0){
+    window.addEventListener("load", function(){
+      navigator.serviceWorker.register("sw.js").catch(function(){});
+    });
+  }
+})();
+</script>
+</body>
+</html>
+<script async src="/.netlify/scripts/hud?variant=public" data-nf-variant="public" data-netlify-site-id="ce1d2917-e161-4114-8a9f-447907d6c896" data-app-host="app.netlify.com" data-account-tier="free"></script>
