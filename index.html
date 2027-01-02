@@ -92,6 +92,8 @@
   .qrow .qnm{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .qrow .qn{font-size:12.5px; color:var(--muted); font-weight:600; flex:0 0 auto}
   .qempty{color:var(--muted); text-align:center; padding:18px 8px; font-size:14.5px}
+  .qrow.off{opacity:.75}
+  .qrow.off .qn{font-size:12px}
   .fpills{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
   .fpills:empty{display:none}
   .fpill{display:inline-flex; align-items:center; gap:7px; border:1px solid #bcd9d1; background:var(--accent-soft);
@@ -564,7 +566,15 @@
     "Perth Glory":"بيرث غلوري","Sydney FC":"سيدني إف سي","Melbourne Victory":"ملبورن فيكتوري",
     "Western Sydney Wanderers FC":"وسترن سيدني","Western Sydney Wanderers":"وسترن سيدني",
     "Macarthur FC":"ماك آرثر","Canberra United":"كانبيرا يونايتد",
-    "Egypt":"مصر","Morocco":"المغرب","Algeria":"الجزائر","Tunisia":"تونس","Libya":"ليبيا","Senegal":"السنغال","Nigeria":"نيجيريا","Ghana":"غانا","Cameroon":"الكاميرون","Ivory Coast":"كوت ديفوار","Côte d'Ivoire":"كوت ديفوار","South Africa":"جنوب أفريقيا","Mali":"مالي","Burkina Faso":"بوركينا فاسو","DR Congo":"الكونغو الديمقراطية","Congo":"الكونغو","Angola":"أنغولا","Zambia":"زامبيا","Guinea":"غينيا","Cape Verde":"الرأس الأخضر","Mozambique":"موزمبيق","Tanzania":"تنزانيا","Uganda":"أوغندا","Kenya":"كينيا","Ethiopia":"إثيوبيا","Sudan":"السودان","Zimbabwe":"زيمبابوي","Gabon":"الغابون","Benin":"بنين","Equatorial Guinea":"غينيا الاستوائية","Comoros":"جزر القمر","Madagascar":"مدغشقر","Namibia":"ناميبيا","Mauritania":"موريتانيا","Saudi Arabia":"السعودية","Qatar":"قطر","United Arab Emirates":"الإمارات","Iraq":"العراق","Jordan":"الأردن","Kuwait":"الكويت","Bahrain":"البحرين","Oman":"عمان","Yemen":"اليمن","Syria":"سوريا","Lebanon":"لبنان","Palestine":"فلسطين","Uzbekistan":"أوزبكستان","Japan":"اليابان","South Korea":"كوريا الجنوبية","Australia":"أستراليا","Iran":"إيران","China":"الصين","India":"الهند","Indonesia":"إندونيسيا","Brazil":"البرازيل","Argentina":"الأرجنتين","Uruguay":"أوروغواي","Colombia":"كولومبيا","Chile":"تشيلي","Peru":"بيرو","Ecuador":"الإكوادور","Paraguay":"باراغواي","Bolivia":"بوليفيا","Venezuela":"فنزويلا","Mexico":"المكسيك","United States":"الولايات المتحدة","USA":"أمريكا","Canada":"كندا","Costa Rica":"كوستاريكا","Panama":"بنما","Jamaica":"جامايكا","Honduras":"هندوراس","New Zealand":"نيوزيلندا","England":"إنجلترا","France":"فرنسا","Spain":"إسبانيا","Italy":"إيطاليا","Germany":"ألمانيا","Portugal":"البرتغال","Netherlands":"هولندا","Belgium":"بلجيكا","Croatia":"كرواتيا","Serbia":"صربيا","Poland":"بولندا","Denmark":"الدنمارك","Sweden":"السويد","Norway":"النرويج","Switzerland":"سويسرا","Austria":"النمسا","Turkey":"تركيا","Greece":"اليونان","Scotland":"اسكتلندا","Wales":"ويلز","Ireland":"أيرلندا","Russia":"روسيا","Ukraine":"أوكرانيا","Czech Republic":"التشيك","Hungary":"المجر","Romania":"رومانيا","Slovakia":"سلوفاكيا","Slovenia":"سلوفينيا","Finland":"فنلندا","Iceland":"آيسلندا","Mamelodi Sundowns":"ماميلودي صنداونز","Simba SC":"سيمبا","Al Ahly":"الأهلي","Zamalek":"الزمالك","Esperance":"الترجي","Wydad AC":"الوداد","Raja Casablanca":"الرجاء","TP Mazembe":"تي بي مازيمبي","Etoile du Sahel":"النجم الساحلي","CR Belouizdad":"شباب بلوزداد","Pyramids FC":"بيراميدز","RS Berkane":"النهضة البركانية","ASEC Mimosas":"أسيك ميموزا","Young Africans":"يانغ أفريكانز","Azam FC":"أزام","Al Masry":"المصري","ENPPI":"إنبي","Smouha":"سموحة"
+    "Egypt":"مصر","Morocco":"المغرب","Algeria":"الجزائر","Tunisia":"تونس","Libya":"ليبيا","Senegal":"السنغال","Nigeria":"نيجيريا","Ghana":"غانا","Cameroon":"الكاميرون","Ivory Coast":"كوت ديفوار","Côte d'Ivoire":"كوت ديفوار","South Africa":"جنوب أفريقيا","Mali":"مالي","Burkina Faso":"بوركينا فاسو","DR Congo":"الكونغو الديمقراطية","Congo":"الكونغو","Angola":"أنغولا","Zambia":"زامبيا","Guinea":"غينيا","Cape Verde":"الرأس الأخضر","Mozambique":"موزمبيق","Tanzania":"تنزانيا","Uganda":"أوغندا","Kenya":"كينيا","Ethiopia":"إثيوبيا","Sudan":"السودان","Zimbabwe":"زيمبابوي","Gabon":"الغابون","Benin":"بنين","Equatorial Guinea":"غينيا الاستوائية","Comoros":"جزر القمر","Madagascar":"مدغشقر","Namibia":"ناميبيا","Mauritania":"موريتانيا","Saudi Arabia":"السعودية","Qatar":"قطر","United Arab Emirates":"الإمارات","Iraq":"العراق","Jordan":"الأردن","Kuwait":"الكويت","Bahrain":"البحرين","Oman":"عمان","Yemen":"اليمن","Syria":"سوريا","Lebanon":"لبنان","Palestine":"فلسطين","Uzbekistan":"أوزبكستان","Japan":"اليابان","South Korea":"كوريا الجنوبية","Australia":"أستراليا","Iran":"إيران","China":"الصين","India":"الهند","Indonesia":"إندونيسيا","Brazil":"البرازيل","Argentina":"الأرجنتين","Uruguay":"أوروغواي","Colombia":"كولومبيا","Chile":"تشيلي","Peru":"بيرو","Ecuador":"الإكوادور","Paraguay":"باراغواي","Bolivia":"بوليفيا","Venezuela":"فنزويلا","Mexico":"المكسيك","United States":"الولايات المتحدة","USA":"أمريكا","Canada":"كندا","Costa Rica":"كوستاريكا","Panama":"بنما","Jamaica":"جامايكا","Honduras":"هندوراس","New Zealand":"نيوزيلندا","England":"إنجلترا","France":"فرنسا","Spain":"إسبانيا","Italy":"إيطاليا","Germany":"ألمانيا","Portugal":"البرتغال","Netherlands":"هولندا","Belgium":"بلجيكا","Croatia":"كرواتيا","Serbia":"صربيا","Poland":"بولندا","Denmark":"الدنمارك","Sweden":"السويد","Norway":"النرويج","Switzerland":"سويسرا","Austria":"النمسا","Turkey":"تركيا","Greece":"اليونان","Scotland":"اسكتلندا","Wales":"ويلز","Ireland":"أيرلندا","Russia":"روسيا","Ukraine":"أوكرانيا","Czech Republic":"التشيك","Hungary":"المجر","Romania":"رومانيا","Slovakia":"سلوفاكيا","Slovenia":"سلوفينيا","Finland":"فنلندا","Iceland":"آيسلندا","Mamelodi Sundowns":"ماميلودي صنداونز","Simba SC":"سيمبا","Al Ahly":"الأهلي","Zamalek":"الزمالك","Esperance":"الترجي","Wydad AC":"الوداد","Raja Casablanca":"الرجاء","TP Mazembe":"تي بي مازيمبي","Etoile du Sahel":"النجم الساحلي","CR Belouizdad":"شباب بلوزداد","Pyramids FC":"بيراميدز","RS Berkane":"النهضة البركانية","ASEC Mimosas":"أسيك ميموزا","Young Africans":"يانغ أفريكانز","Azam FC":"أزام","Al Masry":"المصري","ENPPI":"إنبي","Smouha":"سموحة",
+    "Ismaily":"الإسماعيلي","Al Ittihad Alexandria":"الاتحاد السكندري","Modern Sport":"مودرن سبورت",
+    "Ceramica Cleopatra":"سيراميكا كليوباترا","Petrojet":"بتروجت","El Gouna":"الجونة",
+    "Haras El Hodoud":"حرس الحدود","Tala'ea El Gaish":"طلائع الجيش","National Bank of Egypt":"البنك الأهلي",
+    "FARCO":"فاركو","Baladeyet El Mahalla":"بلدية المحلة","Aswan SC":"أسوان","Aswan":"أسوان",
+    "El Dakhleya":"الداخلية","El Mokawloon":"المقاولون العرب","Tanta":"طنطا",
+    "Ghazl El Mahalla":"غزل المحلة","Wadi Degla":"وادي دجلة","Aluminium Nag Hammadi":"الألومنيوم",
+    "Olympic Club":"الأولمبي","El Sekka El Hadid":"السكة الحديد","Proxy":"بروكسي","ZED FC":"زد",
+    "Al Nasr Lel Taa'den":"النصر للتعدين","La Viena":"لا فيينا","Ismaily SC":"الإسماعيلي"
   };
 
   var state = {
@@ -837,8 +847,9 @@
       html += '</section>';
     });
     if(!shown.length){
-      var cc = compByKey(state.filter);
-      html = '<div class="empty"><b>'+escapeHtml(cc ? cc.label : t("noLeagueT"))+'</b>'
+      var cc = state.team ? null : compByKey(state.filter);
+      var nm = state.team ? state.team.ar : (cc ? cc.label : t("noLeagueT"));
+      html = '<div class="empty"><b>'+escapeHtml(nm)+'</b>'
         + escapeHtml(t("noneToday"))
         + '<button id="btnShowAll">'+escapeHtml(t("showAll"))+'</button></div>';
     }
@@ -868,7 +879,7 @@
     return [((en.homeCompetitor||{}).name||""), ((en.awayCompetitor||{}).name||"")];
   }
   function teamIndex(){
-    var out = [], seen = {};
+    var out = [], seen = {}, seenAr = {};
     (state.events||[]).forEach(function(e){
       var v = evView(e), en = e.raw.en || e.raw.ar;
       var pairs = e.src === "espn"
@@ -877,28 +888,42 @@
       pairs.forEach(function(p){
         var enName = p[0] || p[1].name, arName = p[1].name || p[0];
         if(!enName) return;
-        var k = normQ(enName);
+        var k = normQ(enName), ka = normQ(arName);
         if(seen[k]){
           var cur = seen[k];
           if(normQ(cur.ar) === normQ(cur.en) && normQ(arName) !== normQ(enName)) cur.ar = arName;
           return;
         }
+        if(ka && seenAr[ka] && normQ(seenAr[ka].en) === normQ(seenAr[ka].ar)){ seen[k] = seenAr[ka]; return; }
         var entry = {en:enName, ar:arName, img:p[1].img||"", color:p[1].color||"", code:p[1].code||""};
         seen[k] = entry;
+        if(ka) seenAr[ka] = entry;
         out.push(entry);
       });
+    });
+    /* every other team the app has an Arabic name for, whether or not it plays today */
+    Object.keys(TEAM_AR).forEach(function(en){
+      var k = normQ(en), ar = TEAM_AR[en], ka = normQ(ar);
+      if(seen[k] || (ka && seenAr[ka])) return;
+      var entry = {en:en, ar:ar, img:"", color:"", code:""};
+      seen[k] = entry;
+      if(ka) seenAr[ka] = entry;
+      out.push(entry);
     });
     return out;
   }
   function teamMatch(e, team){
     if(!team) return false;
-    var names = eventTeamNames(e), want = normQ(team.en);
+    var names = eventTeamNames(e), want = normQ(team.en), wantAr = normQ(team.ar);
     for(var i=0;i<names.length;i++){ if(normQ(names[i]) === want) return true; }
-    return false;
+    var v = evView(e);
+    return (wantAr && (normQ(v.home.name) === wantAr || normQ(v.away.name) === wantAr)) ||
+           (want && (normQ(v.home.name) === want || normQ(v.away.name) === want));
   }
   function teamByEn(en){
     var list = teamIndex();
     for(var i=0;i<list.length;i++){ if(list[i].en === en) return list[i]; }
+    for(var j=0;j<list.length;j++){ if(normQ(list[j].ar) === normQ(en)) return list[j]; }
     return null;
   }
   function runSearch(){
@@ -926,9 +951,9 @@
       html += r.teams.map(function(tm){
         var n = (state.events||[]).filter(function(e){ return teamMatch(e, tm); }).length;
         var av = tm.img ? '<img src="'+escapeHtml(tm.img)+'" alt="">' : escapeHtml(arabicInitial(tm.ar));
-        return '<button class="qrow" data-team="'+escapeHtml(tm.en)+'"><span class="qav">'+av+'</span>'
+        return '<button class="qrow'+(n?'':' off')+'" data-team="'+escapeHtml(tm.en)+'"><span class="qav">'+av+'</span>'
           + '<span class="qnm">'+escapeHtml(tm.ar)+'</span>'
-          + '<span class="qn">'+escapeHtml(tt("nMatches", {n:n}))+'</span></button>';
+          + '<span class="qn">'+escapeHtml(n ? tt("nMatches", {n:n}) : t("noneToday"))+'</span></button>';
       }).join("");
     }
     if(r.leagues.length){
@@ -1539,7 +1564,7 @@
     closeCompSheet();
   });
   $("list").addEventListener("click", function(ev){
-    if(ev.target.closest("#btnShowAll")){ setCompFilter("*"); return; }
+    if(ev.target.closest("#btnShowAll")){ state.team = null; setCompFilter("*"); return; }
     var b = ev.target.closest(".match");
     if(!b) return;
     openMatch(b.getAttribute("data-key"));
