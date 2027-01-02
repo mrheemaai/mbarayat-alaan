@@ -125,6 +125,10 @@
   .cs-row .cs-n{flex:0 0 auto; font-size:13px; font-weight:600; color:var(--muted)}
   .cs-row.on .cs-n{color:var(--accent)}
   .cs-empty{color:var(--muted); text-align:center; padding:26px 8px; font-size:15px}
+  .cs-row.off{opacity:.72}
+  .cs-row.off .cs-n{font-size:12px; color:#8b98a3}
+  .empty button{margin-top:14px; font-family:inherit; font-size:15px; font-weight:700;
+    background:var(--accent); color:#fff; border:0; border-radius:10px; padding:10px 18px; cursor:pointer}
   main{padding:8px 14px 0}
   .statusbar{font-size:13px; color:var(--muted); text-align:center; padding:10px 0 2px}
   .lgblock{margin-top:16px}
@@ -336,7 +340,9 @@
       searchNone:"مفيش فريق أو بطولة بالاسم ده",
       searchClear:"مسح",
       teamMatches:"ماتشات {team}",
-      langSwitch:"إنجليزي"
+      langSwitch:"إنجليزي",
+      noneToday:"مفيش ماتشات النهاردة",
+      showAll:"شوف كل البطولات"
     },
     en: {
       appTitle:"Matches Now", yesterday:"Yesterday", today:"Today", tomorrow:"Tomorrow",
@@ -373,7 +379,9 @@
       searchNone:"No team or competition matches that",
       searchClear:"Clear",
       teamMatches:"{team} matches",
-      langSwitch:"عربي"
+      langSwitch:"عربي",
+      noneToday:"No matches today",
+      showAll:"Show all competitions"
     }
   };
 
@@ -481,6 +489,35 @@
     "Scottish Premiership","A-League Men","A-League Women","Mexican Liga BBVA MX",
     "Argentine Liga Profesional de Fútbol","Brazilian Serie A","English League Championship",
     "MLS","International Friendly","Club Friendly"
+  ];
+
+  /* Competitions that always show in the picker, even with no matches today. */
+  var CATALOG = [
+    {key:"365:552", src:"365", ar:"الدوري المصري الممتاز", en:["Premier League","Egyptian Premier League"]},
+    {key:"365:553", src:"365", ar:"كأس مصر", en:["Egypt Cup"]},
+    {key:"365:7808", src:"365", ar:"كأس الرابطة المصرية", en:["Egypt League Cup"]},
+    {key:"365:5595", src:"365", ar:"السوبر المصري", en:["Super Cup","Egyptian Super Cup"]},
+    {key:"365:6994", src:"365", ar:"دوري الدرجة التانية المصري", en:["Second Division"]},
+    {key:"cat:caf-cl", src:"espn", ar:"دوري أبطال أفريقيا", en:["CAF Champions League"]},
+    {key:"cat:caf-cc", src:"espn", ar:"كأس الكونفدرالية الأفريقية", en:["CAF Confederation Cup"]},
+    {key:"cat:afcon", src:"espn", ar:"كأس الأمم الأفريقية", en:["Africa Cup of Nations"]},
+    {key:"cat:ucl", src:"espn", ar:"دوري أبطال أوروبا", en:["UEFA Champions League"]},
+    {key:"cat:uel", src:"espn", ar:"الدوري الأوروبي", en:["UEFA Europa League"]},
+    {key:"cat:uecl", src:"espn", ar:"دوري المؤتمر الأوروبي", en:["UEFA Europa Conference League","UEFA Conference League"]},
+    {key:"cat:epl", src:"espn", ar:"الدوري الإنجليزي الممتاز", en:["English Premier League"]},
+    {key:"cat:laliga", src:"espn", ar:"الدوري الإسباني", en:["LALIGA","LaLiga","Spanish LALIGA"]},
+    {key:"cat:seriea", src:"espn", ar:"الدوري الإيطالي", en:["Serie A","Italian Serie A"]},
+    {key:"cat:bundes", src:"espn", ar:"الدوري الألماني", en:["Bundesliga","German Bundesliga"]},
+    {key:"cat:ligue1", src:"espn", ar:"الدوري الفرنسي", en:["Ligue 1","French Ligue 1"]},
+    {key:"cat:saudi", src:"espn", ar:"الدوري السعودي", en:["Saudi Pro League"]},
+    {key:"cat:primeira", src:"espn", ar:"الدوري البرتغالي", en:["Liga Portugal","Portuguese Primeira Liga"]},
+    {key:"cat:superlig", src:"espn", ar:"الدوري التركي", en:["Turkish Super Lig","S\u00fcper Lig"]},
+    {key:"cat:eredivisie", src:"espn", ar:"الدوري الهولندي", en:["Dutch Eredivisie","Eredivisie"]},
+    {key:"cat:brasil", src:"espn", ar:"الدوري البرازيلي", en:["Brazilian Serie A"]},
+    {key:"cat:argentina", src:"espn", ar:"الدوري الأرجنتيني", en:["Argentine Liga Profesional de F\u00fatbol","Argentine Primera Divisi\u00f3n"]},
+    {key:"cat:mls", src:"espn", ar:"الدوري الأمريكي", en:["MLS"]},
+    {key:"cat:champ", src:"espn", ar:"دوري الدرجة الأولى الإنجليزي", en:["English League Championship","EFL Championship"]},
+    {key:"cat:friendly", src:"espn", ar:"مباريات دولية ودية", en:["International Friendly","Men's International Friendly"]}
   ];
 
   var TEAM_AR = {
@@ -799,13 +836,19 @@
       g.events.forEach(function(e){ html += matchCard(e); });
       html += '</section>';
     });
-    if(!shown.length) html = '<div class="empty"><b>'+escapeHtml(t("noLeagueT"))+'</b>'+escapeHtml(t("noLeagueB"))+'</div>';
+    if(!shown.length){
+      var cc = compByKey(state.filter);
+      html = '<div class="empty"><b>'+escapeHtml(cc ? cc.label : t("noLeagueT"))+'</b>'
+        + escapeHtml(t("noneToday"))
+        + '<button id="btnShowAll">'+escapeHtml(t("showAll"))+'</button></div>';
+    }
     list.innerHTML = html;
     var vis = [];
     shown.forEach(function(g){ vis = vis.concat(g.events); });
     var liveCount = vis.filter(function(e){ return evState(e) === "in"; }).length;
     $("statusbar").textContent = (state.team ? tt("teamMatches", {team: state.team.ar}) + " · " : "")
-      + tt("nMatches", {n:vis.length}) + (liveCount ? " · " + tt("nLive", {n:liveCount}) : "");
+      + (vis.length ? tt("nMatches", {n:vis.length}) : t("noneToday"))
+      + (liveCount ? " · " + tt("nLive", {n:liveCount}) : "");
     $("dateline").textContent = fmtDay(dayFor(state.off));
   }
   /* ---------- search: teams and competitions ---------- */
@@ -926,7 +969,7 @@
   function saveComp(k){
     try{ if(k && k !== "*") localStorage.setItem("ms_comp", k); else localStorage.removeItem("ms_comp"); }catch(e){}
   }
-  function compList(){
+  function dataComps(){
     var out = [], byKey = {};
     (state.groups || []).forEach(function(g){
       var c = byKey[g.compKey];
@@ -939,6 +982,25 @@
     });
     return out;
   }
+  function compList(){
+    var data = dataComps(), byKey = {}, byEn = {};
+    data.forEach(function(c){ byKey[c.key] = c; if(c.en) byEn[normQ(c.en)] = c; });
+    var out = [], used = {};
+    CATALOG.forEach(function(cat){
+      var hit = byKey[cat.key];
+      if(!hit){
+        for(var i=0;i<cat.en.length && !hit;i++){ hit = byEn[normQ(cat.en[i])]; }
+      }
+      if(hit){
+        used[hit.key] = 1;
+        out.push({key:hit.key, label:hit.label, en:hit.en, src:hit.src, n:hit.n, live:hit.live});
+      } else {
+        out.push({key:cat.key, label:cat.ar, en:cat.en[0]||"", src:cat.src, n:0, live:false});
+      }
+    });
+    data.forEach(function(c){ if(!used[c.key]) out.push(c); });
+    return out;
+  }
   function compByKey(k){
     var l = compList();
     for(var i=0;i<l.length;i++){ if(l[i].key === k) return l[i]; }
@@ -948,11 +1010,11 @@
     var c = state.filter === "*" ? null : compByKey(state.filter);
     var n = c ? c.n : (state.events || []).length;
     $("compBarLabel").textContent = c ? c.label : t("allLeagues");
-    $("compBarN").textContent = n ? tt("nMatches", {n:n}) : "";
+    $("compBarN").textContent = c && !n ? t("noneToday") : (n ? tt("nMatches", {n:n}) : "");
     $("compBar").classList.toggle("on", !!c);
   }
-  function compRowHtml(key, label, n, on){
-    return '<button class="cs-row'+(on?' on':'')+'" data-cf="'+escapeHtml(key)+'">'
+  function compRowHtml(key, label, n, on, empty){
+    return '<button class="cs-row'+(on?' on':'')+(empty?' off':'')+'" data-cf="'+escapeHtml(key)+'">'
       + '<span class="cs-tick">'+(on?'&#10003;':'')+'</span>'
       + '<span class="cs-nm">'+escapeHtml(label)+'</span>'
       + '<span class="cs-n">'+escapeHtml(n)+'</span></button>';
@@ -964,7 +1026,10 @@
       if(!q) return true;
       return c.label.toLowerCase().indexOf(q) > -1 || String(c.en||"").toLowerCase().indexOf(q) > -1;
     }
-    function row(c){ return compRowHtml(c.key, c.label, tt("nMatches", {n:c.n}), state.filter === c.key); }
+    function row(c){
+      var none = !c.n;
+      return compRowHtml(c.key, c.label, none ? t("noneToday") : tt("nMatches", {n:c.n}), state.filter === c.key, none);
+    }
     var eg = list.filter(function(c){ return c.src === "365"; }).filter(hit);
     var ot = list.filter(function(c){ return c.src !== "365"; }).filter(hit);
     var html = compRowHtml("*", t("allLeagues"), tt("nMatches", {n:(state.events||[]).length}), state.filter === "*");
@@ -1474,6 +1539,7 @@
     closeCompSheet();
   });
   $("list").addEventListener("click", function(ev){
+    if(ev.target.closest("#btnShowAll")){ setCompFilter("*"); return; }
     var b = ev.target.closest(".match");
     if(!b) return;
     openMatch(b.getAttribute("data-key"));
