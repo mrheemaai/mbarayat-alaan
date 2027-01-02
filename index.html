@@ -66,6 +66,39 @@
   .compbar .cb-chev{flex:0 0 auto; font-size:11px; color:var(--muted); line-height:1}
   .compbar.on .cb-chev{color:var(--accent)}
 
+  .searchwrap{position:relative; margin-top:8px}
+  .sbox{display:flex; align-items:center; gap:8px; background:#fff; border:1px solid var(--line);
+    border-radius:14px; padding:0 12px; min-height:46px}
+  .sbox:focus-within{border-color:#bcd9d1; box-shadow:0 0 0 3px rgba(31,111,92,.08)}
+  .sbox .s-ic{display:inline-flex; color:var(--muted); flex:0 0 auto}
+  .sbox input{flex:1 1 auto; min-width:0; border:0; background:transparent; color:var(--ink);
+    font-family:inherit; font-size:16px; padding:11px 0; -webkit-appearance:none; appearance:none}
+  .sbox input:focus{outline:none}
+  .sbox input::-webkit-search-cancel-button{display:none}
+  .sbox .s-clear{border:0; background:#eef1f4; color:var(--muted); width:26px; height:26px; border-radius:50%;
+    font-size:12px; line-height:1; display:grid; place-items:center; cursor:pointer; flex:0 0 auto; padding:0}
+  .qres{position:absolute; inset-inline:0; top:calc(100% + 6px); z-index:40; background:var(--card);
+    border:1px solid var(--line); border-radius:16px; box-shadow:0 12px 30px rgba(16,32,43,.14);
+    max-height:58vh; overflow-y:auto; -webkit-overflow-scrolling:touch; padding:6px; display:none}
+  .qres.open{display:block}
+  .qsec{font-size:12.5px; font-weight:700; color:var(--muted); padding:8px 8px 4px}
+  .qrow{width:100%; display:flex; align-items:center; gap:10px; border:0; background:transparent;
+    padding:9px 8px; border-radius:12px; font-family:inherit; font-size:15.5px; font-weight:600;
+    color:var(--ink); cursor:pointer; text-align:start}
+  .qrow:active{background:#f2f5f7}
+  .qrow .qav{width:30px; height:30px; border-radius:50%; background:#eef1f4; display:grid; place-items:center;
+    font-size:13px; font-weight:700; color:#5c6b78; flex:0 0 auto; overflow:hidden}
+  .qrow .qav img{width:26px; height:26px; object-fit:contain}
+  .qrow .qnm{flex:1 1 auto; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .qrow .qn{font-size:12.5px; color:var(--muted); font-weight:600; flex:0 0 auto}
+  .qempty{color:var(--muted); text-align:center; padding:18px 8px; font-size:14.5px}
+  .fpills{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px}
+  .fpills:empty{display:none}
+  .fpill{display:inline-flex; align-items:center; gap:7px; border:1px solid #bcd9d1; background:var(--accent-soft);
+    color:var(--accent); border-radius:999px; padding:7px 12px; font-family:inherit; font-size:14px;
+    font-weight:700; cursor:pointer; max-width:100%}
+  .fpill .x{font-size:12px; opacity:.85}
+
   #compSheet .panel{max-height:88vh; display:flex; flex-direction:column; overflow:hidden; padding-bottom:0}
   .cs-head{flex:0 0 auto; padding:12px 16px 10px; background:var(--card); border-bottom:1px solid var(--line)}
   .cs-title{font-size:17px; font-weight:700; text-align:center}
@@ -222,6 +255,15 @@
     <span class="cb-n" id="compBarN"></span>
     <span class="cb-chev">&#9662;</span>
   </button>
+  <div class="searchwrap">
+    <div class="sbox">
+      <span class="s-ic" aria-hidden="true"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4 4"/></svg></span>
+      <input id="qInput" type="search" autocomplete="off" enterkeyhint="search">
+      <button id="qClear" class="s-clear" hidden>&#10005;</button>
+    </div>
+    <div class="qres" id="qRes" aria-hidden="true"></div>
+  </div>
+  <div class="fpills" id="fpills"></div>
 </header>
 <main>
   <div class="statusbar" id="statusbar"></div>
@@ -288,7 +330,13 @@
       pickEgypt:"بطولات مصر",
       pickOther:"بطولات تانية",
       pickNone:"مفيش بطولة بالاسم ده",
-      otherComp:"بطولة تانية"
+      otherComp:"بطولة تانية",
+      searchPlaceholder:"دوّر على فريق أو بطولة",
+      searchTeams:"فرق", searchLeagues:"بطولات",
+      searchNone:"مفيش فريق أو بطولة بالاسم ده",
+      searchClear:"مسح",
+      teamMatches:"ماتشات {team}",
+      langSwitch:"إنجليزي"
     },
     en: {
       appTitle:"Matches Now", yesterday:"Yesterday", today:"Today", tomorrow:"Tomorrow",
@@ -319,7 +367,13 @@
       pickEgypt:"Egyptian competitions",
       pickOther:"Other competitions",
       pickNone:"No competition matches that name",
-      otherComp:"Other competition"
+      otherComp:"Other competition",
+      searchPlaceholder:"Search a team or competition",
+      searchTeams:"Teams", searchLeagues:"Competitions",
+      searchNone:"No team or competition matches that",
+      searchClear:"Clear",
+      teamMatches:"{team} matches",
+      langSwitch:"عربي"
     }
   };
 
@@ -472,12 +526,13 @@
     "Wellington Phoenix":"ويلينغتون فينيكس","Newcastle Jets":"نيوكاسل جيتس","Perth Glory FC":"بيرث غلوري",
     "Perth Glory":"بيرث غلوري","Sydney FC":"سيدني إف سي","Melbourne Victory":"ملبورن فيكتوري",
     "Western Sydney Wanderers FC":"وسترن سيدني","Western Sydney Wanderers":"وسترن سيدني",
-    "Macarthur FC":"ماك آرثر","Canberra United":"كانبيرا يونايتد"
+    "Macarthur FC":"ماك آرثر","Canberra United":"كانبيرا يونايتد",
+    "Egypt":"مصر","Morocco":"المغرب","Algeria":"الجزائر","Tunisia":"تونس","Libya":"ليبيا","Senegal":"السنغال","Nigeria":"نيجيريا","Ghana":"غانا","Cameroon":"الكاميرون","Ivory Coast":"كوت ديفوار","Côte d'Ivoire":"كوت ديفوار","South Africa":"جنوب أفريقيا","Mali":"مالي","Burkina Faso":"بوركينا فاسو","DR Congo":"الكونغو الديمقراطية","Congo":"الكونغو","Angola":"أنغولا","Zambia":"زامبيا","Guinea":"غينيا","Cape Verde":"الرأس الأخضر","Mozambique":"موزمبيق","Tanzania":"تنزانيا","Uganda":"أوغندا","Kenya":"كينيا","Ethiopia":"إثيوبيا","Sudan":"السودان","Zimbabwe":"زيمبابوي","Gabon":"الغابون","Benin":"بنين","Equatorial Guinea":"غينيا الاستوائية","Comoros":"جزر القمر","Madagascar":"مدغشقر","Namibia":"ناميبيا","Mauritania":"موريتانيا","Saudi Arabia":"السعودية","Qatar":"قطر","United Arab Emirates":"الإمارات","Iraq":"العراق","Jordan":"الأردن","Kuwait":"الكويت","Bahrain":"البحرين","Oman":"عمان","Yemen":"اليمن","Syria":"سوريا","Lebanon":"لبنان","Palestine":"فلسطين","Uzbekistan":"أوزبكستان","Japan":"اليابان","South Korea":"كوريا الجنوبية","Australia":"أستراليا","Iran":"إيران","China":"الصين","India":"الهند","Indonesia":"إندونيسيا","Brazil":"البرازيل","Argentina":"الأرجنتين","Uruguay":"أوروغواي","Colombia":"كولومبيا","Chile":"تشيلي","Peru":"بيرو","Ecuador":"الإكوادور","Paraguay":"باراغواي","Bolivia":"بوليفيا","Venezuela":"فنزويلا","Mexico":"المكسيك","United States":"الولايات المتحدة","USA":"أمريكا","Canada":"كندا","Costa Rica":"كوستاريكا","Panama":"بنما","Jamaica":"جامايكا","Honduras":"هندوراس","New Zealand":"نيوزيلندا","England":"إنجلترا","France":"فرنسا","Spain":"إسبانيا","Italy":"إيطاليا","Germany":"ألمانيا","Portugal":"البرتغال","Netherlands":"هولندا","Belgium":"بلجيكا","Croatia":"كرواتيا","Serbia":"صربيا","Poland":"بولندا","Denmark":"الدنمارك","Sweden":"السويد","Norway":"النرويج","Switzerland":"سويسرا","Austria":"النمسا","Turkey":"تركيا","Greece":"اليونان","Scotland":"اسكتلندا","Wales":"ويلز","Ireland":"أيرلندا","Russia":"روسيا","Ukraine":"أوكرانيا","Czech Republic":"التشيك","Hungary":"المجر","Romania":"رومانيا","Slovakia":"سلوفاكيا","Slovenia":"سلوفينيا","Finland":"فنلندا","Iceland":"آيسلندا","Mamelodi Sundowns":"ماميلودي صنداونز","Simba SC":"سيمبا","Al Ahly":"الأهلي","Zamalek":"الزمالك","Esperance":"الترجي","Wydad AC":"الوداد","Raja Casablanca":"الرجاء","TP Mazembe":"تي بي مازيمبي","Etoile du Sahel":"النجم الساحلي","CR Belouizdad":"شباب بلوزداد","Pyramids FC":"بيراميدز","RS Berkane":"النهضة البركانية","ASEC Mimosas":"أسيك ميموزا","Young Africans":"يانغ أفريكانز","Azam FC":"أزام","Al Masry":"المصري","ENPPI":"إنبي","Smouha":"سموحة"
   };
 
   var state = {
     lang: (function(){ try{ return localStorage.getItem("ms_lang") || "ar"; }catch(e){ return "ar"; } })(),
-    off:0, filter:"*", events:[], groups:[], espnCache:{}, g365:null, g365ts:0,
+    off:0, filter:"*", team:null, events:[], groups:[], espnCache:{}, g365:null, g365ts:0,
     detailCache:{}, openId:null, sheetTab:"events", loading:false
   };
 
@@ -609,10 +664,16 @@
   }
 
   /* ---------- unified view ---------- */
+  function arabicInitial(name){
+    var s = String(name||"").trim();
+    if(s.indexOf("ال") === 0 && s.length > 2) s = s.slice(2);
+    return s.charAt(0) || "?";
+  }
   function logoHtml(imgUrl, name, color, code){
     if(imgUrl) return '<img src="'+imgUrl+'" alt="" loading="lazy" onerror="this.style.visibility=\'hidden\'">';
     var c = color && /^#/.test(color) ? color : "#7a8894";
-    return '<span class="lg" style="background:'+escapeHtml(c)+'">'+escapeHtml((code||name||"?").slice(0,3).toUpperCase())+'</span>';
+    var lab = state.lang === "ar" ? arabicInitial(name) : (code||name||"?").slice(0,3).toUpperCase();
+    return '<span class="lg" style="background:'+escapeHtml(c)+'">'+escapeHtml(lab)+'</span>';
   }
   function evView(e){
     if(e.src === "espn"){
@@ -723,11 +784,13 @@
     var all = state.events, list = $("list");
     if(!all.length){
       list.innerHTML = '<div class="empty"><b>'+escapeHtml(t("noMatchesT"))+'</b>'+escapeHtml(t("noMatchesB"))+'</div>';
-      state.groups = []; updateCompBar(); $("statusbar").textContent = ""; return;
+      state.groups = []; state.team = null; updateCompBar(); renderPills(); $("statusbar").textContent = ""; return;
     }
-    var groups = buildGroups(all);
-    state.groups = groups;
+    var base = state.team ? all.filter(function(e){ return teamMatch(e, state.team); }) : all;
+    var groups = buildGroups(base);
+    state.groups = buildGroups(all);
     updateCompBar();
+    renderPills();
     var shown = state.filter === "*" ? groups : groups.filter(function(g){ return g.compKey === state.filter; });
     var html = "";
     shown.forEach(function(g){
@@ -741,9 +804,123 @@
     var vis = [];
     shown.forEach(function(g){ vis = vis.concat(g.events); });
     var liveCount = vis.filter(function(e){ return evState(e) === "in"; }).length;
-    $("statusbar").textContent = tt("nMatches", {n:vis.length}) + (liveCount ? " · " + tt("nLive", {n:liveCount}) : "");
+    $("statusbar").textContent = (state.team ? tt("teamMatches", {team: state.team.ar}) + " · " : "")
+      + tt("nMatches", {n:vis.length}) + (liveCount ? " · " + tt("nLive", {n:liveCount}) : "");
     $("dateline").textContent = fmtDay(dayFor(state.off));
   }
+  /* ---------- search: teams and competitions ---------- */
+  function normQ(s){
+    s = String(s||"").toLowerCase().trim();
+    s = s.replace(/[\u064B-\u0652\u0640]/g, "");
+    s = s.replace(/[\u0623\u0625\u0622\u0671]/g, "ا").replace(/\u0649/g, "ي")
+         .replace(/\u0624/g, "و").replace(/\u0626/g, "ي").replace(/\u0629/g, "ه");
+    return s;
+  }
+  function eventTeamNames(e){
+    if(e.src === "espn"){
+      var s = sides(e.raw);
+      return [((s.home.team||{}).displayName||""), ((s.away.team||{}).displayName||"")];
+    }
+    var en = e.raw.en || e.raw.ar;
+    return [((en.homeCompetitor||{}).name||""), ((en.awayCompetitor||{}).name||"")];
+  }
+  function teamIndex(){
+    var out = [], seen = {};
+    (state.events||[]).forEach(function(e){
+      var v = evView(e), en = e.raw.en || e.raw.ar;
+      var pairs = e.src === "espn"
+        ? [[(sides(e.raw).home.team||{}).displayName, v.home], [(sides(e.raw).away.team||{}).displayName, v.away]]
+        : [[((en.homeCompetitor||{}).name), v.home], [((en.awayCompetitor||{}).name), v.away]];
+      pairs.forEach(function(p){
+        var enName = p[0] || p[1].name, arName = p[1].name || p[0];
+        if(!enName) return;
+        var k = normQ(enName);
+        if(seen[k]){
+          var cur = seen[k];
+          if(normQ(cur.ar) === normQ(cur.en) && normQ(arName) !== normQ(enName)) cur.ar = arName;
+          return;
+        }
+        var entry = {en:enName, ar:arName, img:p[1].img||"", color:p[1].color||"", code:p[1].code||""};
+        seen[k] = entry;
+        out.push(entry);
+      });
+    });
+    return out;
+  }
+  function teamMatch(e, team){
+    if(!team) return false;
+    var names = eventTeamNames(e), want = normQ(team.en);
+    for(var i=0;i<names.length;i++){ if(normQ(names[i]) === want) return true; }
+    return false;
+  }
+  function teamByEn(en){
+    var list = teamIndex();
+    for(var i=0;i<list.length;i++){ if(list[i].en === en) return list[i]; }
+    return null;
+  }
+  function runSearch(){
+    var q = normQ($("qInput").value), res = {teams:[], leagues:[]};
+    if(!q) return res;
+    teamIndex().forEach(function(tm){
+      if(normQ(tm.ar).indexOf(q) > -1 || normQ(tm.en).indexOf(q) > -1) res.teams.push(tm);
+    });
+    compList().forEach(function(c){
+      if(normQ(c.label).indexOf(q) > -1 || normQ(c.en||"").indexOf(q) > -1) res.leagues.push(c);
+    });
+    res.teams = res.teams.slice(0, 14);
+    res.leagues = res.leagues.slice(0, 8);
+    return res;
+  }
+  function renderSearchResults(){
+    var box = $("qRes"), q = ($("qInput").value||"").trim();
+    if(!q){
+      box.classList.remove("open"); box.setAttribute("aria-hidden","true"); box.innerHTML = "";
+      return;
+    }
+    var r = runSearch(), html = "";
+    if(r.teams.length){
+      html += '<div class="qsec">'+escapeHtml(t("searchTeams"))+'</div>';
+      html += r.teams.map(function(tm){
+        var n = (state.events||[]).filter(function(e){ return teamMatch(e, tm); }).length;
+        var av = tm.img ? '<img src="'+escapeHtml(tm.img)+'" alt="">' : escapeHtml(arabicInitial(tm.ar));
+        return '<button class="qrow" data-team="'+escapeHtml(tm.en)+'"><span class="qav">'+av+'</span>'
+          + '<span class="qnm">'+escapeHtml(tm.ar)+'</span>'
+          + '<span class="qn">'+escapeHtml(tt("nMatches", {n:n}))+'</span></button>';
+      }).join("");
+    }
+    if(r.leagues.length){
+      html += '<div class="qsec">'+escapeHtml(t("searchLeagues"))+'</div>';
+      html += r.leagues.map(function(c){
+        return '<button class="qrow" data-comp="'+escapeHtml(c.key)+'"><span class="qav">&#127942;</span>'
+          + '<span class="qnm">'+escapeHtml(c.label)+'</span>'
+          + '<span class="qn">'+escapeHtml(tt("nMatches", {n:c.n}))+'</span></button>';
+      }).join("");
+    }
+    if(!html) html = '<div class="qempty">'+escapeHtml(t("searchNone"))+'</div>';
+    box.innerHTML = html;
+    box.classList.add("open");
+    box.setAttribute("aria-hidden","false");
+  }
+  function closeSearchResults(){
+    var box = $("qRes");
+    box.classList.remove("open");
+    box.setAttribute("aria-hidden","true");
+  }
+  function setTeamFilter(team){
+    state.team = team;
+    state.filter = "*";
+    saveComp("*");
+    render();
+  }
+  function clearTeamFilter(){ state.team = null; render(); }
+  function renderPills(){
+    var box = $("fpills");
+    if(!state.team){ box.innerHTML = ""; return; }
+    box.innerHTML = '<button class="fpill" id="fpill">'
+      + escapeHtml(tt("teamMatches", {team: state.team.ar}))
+      + ' <span class="x">&#10005;</span></button>';
+  }
+
   /* ---------- competition picker ---------- */
   function savedComp(){ try{ return localStorage.getItem("ms_comp"); }catch(e){ return null; } }
   function saveComp(k){
@@ -814,6 +991,7 @@
   }
   function setCompFilter(key){
     state.filter = key || "*";
+    state.team = null;
     saveComp(state.filter);
     render();
   }
@@ -1227,7 +1405,10 @@
     try{ localStorage.setItem("ms_lang", lang); }catch(err){}
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
-    $("btnLang").textContent = lang === "ar" ? "EN" : "ع";
+    $("btnLang").textContent = t("langSwitch");
+    $("qInput").placeholder = t("searchPlaceholder");
+    $("qClear").setAttribute("aria-label", t("searchClear"));
+    if(state.team){ var tk = teamByEn(state.team.en); if(tk) state.team = tk; }
     $("title").textContent = t("appTitle");
     $("tabY").textContent = t("yesterday");
     $("tabT").textContent = t("today");
@@ -1244,9 +1425,44 @@
     state.off = parseInt(b.getAttribute("data-off"), 10) || 0;
     state.events = [];
     state.groups = [];
+    state.team = null;
+    $("qInput").value = "";
+    $("qClear").hidden = true;
+    closeSearchResults();
     Array.prototype.forEach.call(document.querySelectorAll(".tab"), function(x){ x.classList.toggle("on", x === b); });
     $("dateline").textContent = fmtDay(dayFor(state.off));
     load(false);
+  });
+  $("qInput").addEventListener("input", function(){
+    $("qClear").hidden = !$("qInput").value;
+    renderSearchResults();
+  });
+  $("qInput").addEventListener("focus", function(){ if($("qInput").value) renderSearchResults(); });
+  $("qClear").addEventListener("click", function(){
+    $("qInput").value = "";
+    $("qClear").hidden = true;
+    renderSearchResults();
+    $("qInput").focus();
+  });
+  $("qRes").addEventListener("click", function(ev){
+    var b = ev.target.closest("[data-team],[data-comp]");
+    if(!b) return;
+    if(b.hasAttribute("data-team")){
+      var tm = teamByEn(b.getAttribute("data-team"));
+      if(tm) setTeamFilter(tm);
+    } else {
+      setCompFilter(b.getAttribute("data-comp"));
+    }
+    $("qInput").value = "";
+    $("qClear").hidden = true;
+    closeSearchResults();
+    try{ $("qInput").blur(); }catch(e){}
+  });
+  $("fpills").addEventListener("click", function(ev){
+    if(ev.target.closest("#fpill")) clearTeamFilter();
+  });
+  document.addEventListener("click", function(ev){
+    if(!ev.target.closest(".searchwrap")) closeSearchResults();
   });
   $("compBar").addEventListener("click", openCompSheet);
   $("compSearch").addEventListener("input", renderCompList);
@@ -1275,7 +1491,8 @@
   });
   document.addEventListener("keydown", function(ev){
     if(ev.key !== "Escape") return;
-    if($("compSheet").classList.contains("open")) closeCompSheet();
+    if($("qRes").classList.contains("open")) closeSearchResults();
+    else if($("compSheet").classList.contains("open")) closeCompSheet();
     else closeSheet();
   });
   setInterval(function(){
